@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis {{ kode }} - DINAMO Pro</title>
+    
+    <meta http-equiv="refresh" content="60">
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/peity@3.3.0/jquery.peity.min.js"></script>
+    <script src="https://unpkg.com/lightweight-charts@3.8.0/dist/lightweight-charts.standalone.production.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #f0f2f5; --sidebar-color: #3b5998; --card-bg: #ffffff; 
+            --text-main: #1c1e21; --text-muted: #65676b; --accent: #1877f2; 
+            --green: #31a24c; --red: #e41e3f;
+        }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); margin: 0; display: flex; height: 100vh; overflow: hidden; color: var(--text-main);}
+        .sidebar { width: 220px; background-color: var(--sidebar-color); color: white; display: flex; flex-direction: column; padding: 20px 0;}
+        .brand { font-size: 24px; font-weight: 800; padding: 0 20px 30px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 10px;}
+        .menu-item { padding: 15px 25px; color: rgba(255,255,255,0.7); text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 15px; transition: 0.3s;}
+        .menu-item:hover { background-color: rgba(255,255,255,0.1); color: white; border-left: 4px solid white;}
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        
+        .top-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 25px;}
+        .search-container { position: relative; width: 400px; }
+        .search-box { background: white; border-radius: 20px; padding: 10px 20px; display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);}
+        .search-box input { border: none; outline: none; width: 100%; font-size: 14px;}
+        .autocomplete-suggestions { position: absolute; top: 100%; left: 0; right: 0; background: white; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); max-height: 300px; overflow-y: auto; z-index: 999; display: none; margin-top: 8px; border: 1px solid #e5e7eb;}
+        .suggestion-item { padding: 12px 20px; cursor: pointer; font-size: 14px; border-bottom: 1px solid #f0f2f5; transition: 0.2s;}
+        .suggestion-item:hover { background-color: #f0f2f5; color: var(--accent); font-weight: bold; padding-left: 25px;}
+
+        .chart-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .header-content { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f0f2f5; padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;}
+        h1 { margin: 0 0 5px 0; font-size: 32px; color: #1c1e21; }
+        .nama-perush { color: #65676b; font-size: 16px; margin: 0;}
+        .naik { color: var(--green); } .turun { color: var(--red); }
+        
+        .rekom-box { background-color: #fef3c7; color: #92400e; padding: 12px 18px; border-radius: 8px; font-weight: 600; font-size: 14px; border: 1px solid #fde68a; max-width: 450px; line-height: 1.5;}
+        .btn-fav { background: #fbbf24; color: #92400e; padding: 12px 18px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 13px; transition: 0.2s; border: none; white-space: nowrap;}
+        .btn-fav:hover { background: #fde68a; }
+
+        .chart-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; background: #f8f9fa; padding: 10px; border-radius: 8px; border: 1px solid #e5e7eb; flex-wrap: wrap; gap: 10px;}
+        .toolbar-group { display: flex; gap: 5px; align-items: center; }
+        .btn-tool { background: transparent; border: 1px solid transparent; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; color: #65676b; transition: 0.2s; text-decoration: none;}
+        .btn-tool:hover { background: #e4e6eb; color: #1c1e21; }
+        .btn-tool.active { background: white; border-color: #d1d5db; color: #1877f2; box-shadow: 0 1px 2px rgba(0,0,0,0.05);}
+        #tvchart { width: 100%; height: 450px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; background: #fff; box-sizing: border-box; }
+
+        .analysis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 30px; }
+        .analysis-card { background: #f8f9fa; border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.02);}
+        .analysis-card h3 { margin-top: 0; margin-bottom: 15px; font-size: 16px; color: var(--text-main); border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; }
+        .analysis-card ul { list-style: none; padding: 0; margin: 0; }
+        .analysis-card ul li { padding: 8px 0; border-bottom: 1px solid #e5e7eb; font-size: 13px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;}
+        .analysis-card ul li:last-child { border-bottom: none; }
+        .analysis-card ul li strong { color: var(--text-main); font-size: 13px; text-align: right;}
+        
+        .plan-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: white; border-radius: 8px; margin-bottom: 10px; font-size: 13px; border: 1px solid #e5e7eb;}
+        .plan-item span { color: var(--text-muted); font-weight: 600; }
+        .plan-item strong { font-size: 14px; }
+        
+        .plan-swing .plan-item { border-left: 4px solid var(--accent); } .plan-swing .plan-item.tp { border-left-color: var(--green); } .plan-swing .plan-item.sl { border-left-color: var(--red); } .plan-swing .plan-item.time { border-left-color: #94a3b8; background: #f8fafc; } 
+        .plan-scalp .plan-item { border-left: 4px solid #8b5cf6; } .plan-scalp .plan-item.tp { border-left-color: var(--green); } .plan-scalp .plan-item.sl { border-left-color: var(--red); } .plan-scalp .plan-item.time { border-left-color: #94a3b8; background: #f8fafc; } 
+
+        .calc-input { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
+        .calc-btn { width: 100%; padding: 12px; background: var(--text-main); color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s;}
+        .calc-btn:hover { background: var(--accent); }
+        .calc-result { margin-top: 15px; padding: 15px; background: #eef2ff; border: 1px dashed #4f46e5; border-radius: 8px; display: none; font-size: 13px;}
+
+        .ai-summary-box { background: linear-gradient(to right, #f8fafc, #eef2ff); border-left: 4px solid #4f46e5; border-radius: 10px; padding: 20px; margin-top: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.02);}
+        .ai-summary-box h3 { margin-top: 0; font-size: 16px; color: #3730a3; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;}
+        .ai-summary-box p { margin: 0 0 10px 0; color: #312e81; font-size: 14px; line-height: 1.6; }
+        .ai-summary-box p:last-child { margin-bottom: 0; }
+
+        .right-sidebar { width: 300px; background-color: var(--card-bg); padding: 20px; overflow-y: auto; border-left: 1px solid #e5e7eb;}
+        .section-title { font-size: 15px; font-weight: bold; margin-bottom: 15px;}
+        .list-item { display: flex; flex-direction: column; padding: 12px 0; border-bottom: 1px solid #f0f0f0; gap: 8px;}
+        .ticker-name { font-weight: 700; font-size: 14px; text-decoration: none; color: var(--text-main); display: flex; align-items: center; gap: 5px;}
+        .ticker-name:hover { color: var(--accent); }
+        .ticker-price { font-size: 14px; font-weight: bold; text-align: right;}
+        .news-item { padding: 12px 0; border-bottom: 1px solid #f0f0f0;}
+        .news-title { font-size: 13px; font-weight: 600; color: var(--text-main); text-decoration: none; display: block; margin-bottom: 5px; line-height: 1.4;}
+        .news-title:hover { color: var(--accent); }
+        .news-time { font-size: 11px; color: var(--text-muted);}
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand"><i class="fas fa-chart-pie"></i> DINAMO Pro</div>
+        <a href="/" class="menu-item active"><i class="fas fa-th-large"></i> Dashboard</a>
+        
+        <!-- INI DIA TOMBOL BARUNYA -->
+        <a href="/portofolio" class="menu-item"><i class="fas fa-wallet"></i> Portofolio</a>
+        
+        <a href="/favorit" class="menu-item"><i class="fas fa-star"></i> Watchlist</a>
+        <a href="/screener" class="menu-item"><i class="fas fa-filter"></i> Screener</a>
+        <div style="margin-top: auto; padding: 20px; font-size: 11px; color: rgba(255,255,255,0.4);">Sistem Analisa Terpadu BEI</div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-header">
+            <div class="search-container">
+                <div class="search-box">
+                    <i class="fas fa-search" style="color: #999;"></i>
+                    <input type="text" id="inputGlobal" placeholder="Cari saham / komoditas..." onkeypress="tekanEnter(event)" autocomplete="off">
+                </div>
+                <div id="suggestionBox" class="autocomplete-suggestions"></div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 12px; color: #1877f2; font-weight: 700; margin-bottom: 8px; background: #eef2ff; padding: 6px 12px; border-radius: 20px; display: inline-block;">
+                    <i class="fas fa-sync-alt"></i> Update: {{ waktu_update }}
+                </div>
+                <br>
+                <a href="javascript:history.back()" style="text-decoration: none; color: var(--text-muted); font-weight: 600;">← Kembali</a>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="header-content" style="align-items: center;">
+                <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+                    <div>
+                        <h1 style="margin: 0; font-size: 32px; color: #1c1e21;">{{ kode }}</h1>
+                        <p class="nama-perush" style="margin: 0; color: #65676b; font-size: 16px;">{{ nama }}</p>
+                    </div>
+                    
+                    <div style="border-left: 2px solid #e5e7eb; padding-left: 20px;">
+                        <div style="font-size: 32px; font-weight: 800; color: #1c1e21; line-height: 1.2;">
+                            {% if is_komoditas and kode != 'USDIDR' %}${% else %}Rp {% endif %}
+                            {% if is_komoditas %}{{ "{:,.2f}".format(harga_terakhir).replace(',', 'X').replace('.', ',').replace('X', '.') }}{% else %}{{ "{:,}".format(harga_terakhir|int).replace(',', '.') }}{% endif %}
+                        </div>
+                        <div class="{% if perubahan_persen > 0 %}naik{% elif perubahan_persen < 0 %}turun{% endif %}" style="font-size: 14px; font-weight: bold; color: {% if perubahan_persen > 0 %}var(--green){% elif perubahan_persen < 0 %}var(--red){% else %}var(--text-muted){% endif %};">
+                            {% if perubahan_persen > 0 %}▲ +{% elif perubahan_persen < 0 %}▼ {% endif %}{{ perubahan_persen }}%
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 10px; align-items: flex-start; margin-top: 10px;">
+                    <div class="rekom-box">
+                        Sistem Algoritma:<br>
+                        <span style="color: #1c1e21; font-size: 15px;">{{ rekomendasi }}</span><br>
+                        {% if analisa_detail %}
+                        <span style="display: inline-block; margin-top: 6px; padding: 4px 8px; background: rgba(146, 64, 14, 0.1); border-radius: 6px; font-size: 11px; font-weight: bold;">
+                            {{ analisa_detail.durasi_hold }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    {% if not is_komoditas %}
+                    <a href="/tambah_favorit/{{ kode }}" class="btn-fav">⭐ Favorit</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="chart-toolbar">
+                <div class="toolbar-group">
+                    <button class="btn-tool active" id="btn-candle" onclick="setChartType('candle')">Candlestick</button>
+                    <button class="btn-tool" id="btn-line" onclick="setChartType('line')">Line</button>
+                </div>
+                
+                <div class="toolbar-group">
+                    <span style="font-size: 11px; color: #999; font-weight: bold; margin-right: 5px;">DATA:</span>
+                    <a href="/saham/{{ kode }}?interval=1m&period=5d" class="btn-tool {% if interval == '1m' %}active{% endif %}">1m</a>
+                    <a href="/saham/{{ kode }}?interval=5m&period=1mo" class="btn-tool {% if interval == '5m' %}active{% endif %}">5m</a>
+                    <a href="/saham/{{ kode }}?interval=15m&period=1mo" class="btn-tool {% if interval == '15m' %}active{% endif %}">15m</a>
+                    <a href="/saham/{{ kode }}?interval=1d&period=1y" class="btn-tool {% if interval == '1d' or not interval %}active{% endif %}">1 Hari</a>
+                    <a href="/saham/{{ kode }}?interval=1wk&period=5y" class="btn-tool {% if interval == '1wk' %}active{% endif %}" style="border-left: 2px solid #e5e7eb; padding-left: 15px;">1 Mgg</a>
+                    <a href="/saham/{{ kode }}?interval=1mo&period=10y" class="btn-tool {% if interval == '1mo' %}active{% endif %}">1 Bln</a>
+                    <a href="/saham/{{ kode }}?interval=3mo&period=max" class="btn-tool {% if interval == '3mo' %}active{% endif %}">3 Bln</a>
+                </div>
+
+                <div class="toolbar-group" id="waktu-group">
+                    <span style="font-size: 11px; color: #999; font-weight: bold; margin-right: 5px;">ZOOM:</span>
+                    {% if interval == '1wk' or interval == '1mo' or interval == '3mo' %}
+                        <button class="btn-tool" onclick="setTimeframe(36)">3 Thn</button>
+                        <button class="btn-tool active" onclick="setTimeframe(60)">5 Thn</button>
+                        <button class="btn-tool" onclick="setTimeframe(0)">Semua</button>
+                    {% elif interval == '1d' or not interval %}
+                        <button class="btn-tool" onclick="setTimeframe(5)">1 Mgg</button>
+                        <button class="btn-tool" onclick="setTimeframe(22)">1 Bln</button>
+                        <button class="btn-tool active" onclick="setTimeframe(65)">3 Bln</button>
+                        <button class="btn-tool" onclick="setTimeframe(130)">6 Bln</button>
+                        <button class="btn-tool" onclick="setTimeframe(260)">1 Thn</button>
+                        <button class="btn-tool" onclick="setTimeframe(0)">Semua</button>
+                    {% else %}
+                        <button class="btn-tool" onclick="setTimeframe(60)">1 Jam</button>
+                        <button class="btn-tool" onclick="setTimeframe(390)">1 Hari</button>
+                        <button class="btn-tool active" onclick="setTimeframe(0)">Semua</button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div id="tvchart"></div>
+
+            {% if analisa_detail %}
+            <div class="analysis-grid">
+                
+                <div class="analysis-card">
+                    <h3><i class="fas fa-microchip"></i> Logika Algoritma</h3>
+                    <ul>
+                        <li><span>Tren (SMA 20):</span> <strong>{{ analisa_detail.currency }}{{ "{:,}".format(analisa_detail.sma20).replace(',', '.') }} <span style="color: #65676b; font-weight: normal;">({{ analisa_detail.status_tren }})</span></strong></li>
+                        <li><span>Momentum (RSI):</span> <strong>{{ analisa_detail.status_rsi }}</strong></li>
+                        <li><span>Arah (MACD):</span> <strong>{{ analisa_detail.status_macd }}</strong></li>
+                        
+                        {% if not analisa_detail.is_komoditas %}
+                        <li><span>Sentimen Isu:</span> <strong style="color:var(--sidebar-color); font-weight:600;">{{ analisa_detail.sentimen_berita }}</strong></li>
+                        <li><span>Pengaruh Makro:</span> <strong style="color: {% if 'Naik' in analisa_detail.komoditas_pengaruh %}var(--green){% elif 'Turun' in analisa_detail.komoditas_pengaruh %}var(--red){% else %}var(--text-main){% endif %};">{{ analisa_detail.komoditas_pengaruh }}</strong></li>
+                        <li><span>Volume Transaksi:</span> 
+                            {% if analisa_detail.is_anomali %}
+                                <span style="background:var(--red); color:white; padding:2px 6px; border-radius:4px; font-size:11px;">{{ analisa_detail.status_bandar }}</span>
+                            {% else %}
+                                <strong style="color: var(--text-main);">{{ analisa_detail.status_bandar }}</strong>
+                            {% endif %}
+                        </li>
+                        {% endif %}
+                        
+                        <li><span>Support Bawah:</span> <strong>{{ analisa_detail.currency }}{{ "{:,}".format(analisa_detail.support).replace(',', '.') }}</strong></li>
+                        <li><span>Resisten Atas:</span> <strong>{{ analisa_detail.currency }}{{ "{:,}".format(analisa_detail.resisten).replace(',', '.') }}</strong></li>
+                    </ul>
+                </div>
+                
+                <div class="analysis-card plan-swing">
+                    <h3><i class="fas fa-calendar-alt"></i> Rencana Utama</h3>
+                    <div class="plan-item"><span>Target Beli Area:</span> <strong id="hargaBeliSwing">{{ analisa_detail.currency }}{{ "{:,}".format(analisa_detail.swing_buy).replace(',', '.') }}</strong></div>
+                    <div class="plan-item tp"><span>Take Profit (Jual):</span> <strong>{{ analisa_detail.currency }}{{ "{:,}".format(analisa_detail.swing_tp).replace(',', '.') }}</strong></div>
+                    <div class="plan-item sl"><span>Stop Loss (Cutloss):</span> <strong id="hargaSLSwing">{{ analisa_detail.currency }}{{ "{:,}".format(analisa_detail.swing_sl).replace(',', '.') }}</strong></div>
+                    <div class="plan-item time"><span>Estimasi Jual:</span> <strong style="color: #3b82f6;">{{ analisa_detail.est_swing }}</strong></div>
+                </div>
+
+                <div class="analysis-card plan-scalp">
+                    <h3><i class="fas fa-bolt"></i> Rencana Cepat</h3>
+                    <div class="plan-item"><span>Entry (Beli Cepat):</span> <strong id="hargaBeliScalp">{{ analisa_detail.currency }}{{ "{:,}".format(analisa_detail.scalp_buy).replace(',', '.') }}</strong></div>
+                    <div class="plan-item tp"><span>Target Cuan:</span> <strong>{{ analisa_detail.currency }}{{ "{:,}".format(analisa_detail.scalp_tp).replace(',', '.') }}</strong></div>
+                    <div class="plan-item sl"><span>Stop Loss (Ketat):</span> <strong id="hargaSLScalp">{{ analisa_detail.currency }}{{ "{:,}".format(analisa_detail.scalp_sl).replace(',', '.') }}</strong></div>
+                    <div class="plan-item time"><span>Estimasi Jual:</span> <strong style="color: #8b5cf6;">{{ analisa_detail.est_scalp }}</strong></div>
+                </div>
+
+                {% if not analisa_detail.is_komoditas %}
+                <div class="analysis-card">
+                    <h3><i class="fas fa-wallet"></i> Kalkulator Porsi (Lot)</h3>
+                    <p style="font-size: 11px; color: var(--text-muted); margin-top: -5px; margin-bottom: 12px; line-height: 1.4;">
+                        Kalkulator ini menghitung batas lot pembelian paling aman. Dihitung berdasarkan jarak <b>Harga Beli Rencana Utama</b> menuju <b>Stop Loss</b>.
+                    </p>
+                    <div style="margin-bottom: 8px;">
+                        <label style="font-size:12px; color:var(--text-muted); font-weight: bold;">Modal Trading Anda (Rp):</label>
+                        <input type="number" id="inputModal" class="calc-input" value="10000000" placeholder="Contoh: 10000000">
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <label style="font-size:12px; color:var(--text-muted); font-weight: bold;">Toleransi Kerugian (%):</label>
+                        <input type="number" id="inputRisk" class="calc-input" value="2" placeholder="Contoh: 2">
+                    </div>
+                    <button onclick="hitungPorsiLot()" class="calc-btn">Hitung Porsi Ideal</button>
+                    <div id="hasilKalkulator" class="calc-result"></div>
+                </div>
+
+                <div class="analysis-card" style="border: 2px solid #8b5cf6; background: #faf5ff;">
+                    <h3><i class="fas fa-user-md" style="color:#8b5cf6;"></i> Klinik Portofolio (Diagnosa)</h3>
+                    <p style="font-size: 11px; color: var(--text-muted); margin-top: -5px; margin-bottom: 12px; line-height: 1.4;">
+                        Sudah punya saham ini? Masukkan <b>Harga Beli Rata-rata (Avg)</b> dan jumlah <b>Lot</b> Anda untuk mendapatkan strategi penyelamatan / pengawalan.
+                    </p>
+                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                        <div style="flex: 1;">
+                            <label style="font-size:12px; color:var(--text-muted); font-weight: bold;">Harga Beli (Avg):</label>
+                            <input type="number" id="inputAvg" class="calc-input" placeholder="Contoh: 3500">
+                        </div>
+                        <div style="flex: 1;">
+                            <label style="font-size:12px; color:var(--text-muted); font-weight: bold;">Jumlah (Lot):</label>
+                            <input type="number" id="inputLot" class="calc-input" placeholder="Contoh: 50">
+                        </div>
+                    </div>
+                    <button onclick="diagnosaPorto()" class="calc-btn" style="background:#8b5cf6;">Analisis Posisi Saya</button>
+                    
+                    <div id="hasilKlinik" class="calc-result" style="border-color: #8b5cf6; background: #ffffff; box-shadow: 0 2px 10px rgba(139, 92, 246, 0.1);"></div>
+                </div>
+                {% endif %}
+
+            </div>
+
+            <div class="ai-summary-box">
+                <h3><i class="fas fa-robot" style="color: #4f46e5;"></i> Kesimpulan Analisis Terpadu AI</h3>
+                <p><strong>📊 Pandangan Teknikal:</strong><br>{{ analisa_detail.kesimpulan_teknikal }}</p>
+                <p><strong>🌐 Sentimen Makro & Isu Pasar:</strong><br>{{ analisa_detail.kesimpulan_makro }}</p>
+            </div>
+            {% endif %}
+            
+        </div>
+    </div>
+
+    <div class="right-sidebar">
+        <div class="section-title">🌍 Pantauan Makro Sektor ({{ interval }})</div>
+        <div style="margin-bottom: 30px;">
+            {% for kom in komoditas %}
+            <div class="list-item">
+                <div style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
+                    <a href="/saham/{{ kom.alias }}" class="ticker-name" title="Klik untuk lihat detail chart"><i class="fas fa-external-link-alt" style="font-size: 10px; color: #9ca3af;"></i> {{ kom.nama }}</a>
+                    <div class="ticker-price {% if kom.perubahan > 0 %}naik{% else %}turun{% endif %}">
+                        {% if kom.nama == 'Kurs Rupiah (USD/IDR)' %}Rp {% elif kom.nama == 'Suku Bunga US 10Y' %}{% else %}${% endif %}{{ kom.harga }} <br>
+                        <span style="font-size: 11px; font-weight: normal;">{% if kom.perubahan > 0 %}+{% endif %}{{ kom.perubahan }}%</span>
+                    </div>
+                </div>
+                <div style="width: 100%; height: 25px; margin-top: 5px;">
+                    <span class="sparkline-komoditas" data-peity='{ "fill": "none", "stroke": "{% if kom.perubahan > 0 %}#31a24c{% else %}#e41e3f{% endif %}", "width": "100%", "height": 25 }'>
+                        {{ kom.sparkline | join(',') }}
+                    </span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="section-title">📰 Berita {{ kode }}</div>
+        <div>
+            {% for b in berita %}
+            <div class="news-item"><a href="{{ b.link }}" target="_blank" class="news-title">{{ b.judul }}</a><div class="news-time">{{ b.waktu }}</div></div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        $(function() {
+            $(".sparkline-komoditas").peity("line");
+        });
+
+        function hitungPorsiLot() {
+            let modal = parseFloat(document.getElementById('inputModal').value);
+            let riskPct = parseFloat(document.getElementById('inputRisk').value);
+            {% if analisa_detail and not is_komoditas %}
+            let hargaBeli = {{ analisa_detail.swing_buy }}; let hargaSL = {{ analisa_detail.swing_sl }};
+            {% else %}
+            let hargaBeli = 0; let hargaSL = 0;
+            {% endif %}
+
+            if (hargaBeli <= 0 || modal <= 0 || riskPct <= 0) { alert("Masukkan angka valid."); return; }
+            let jatahRugiMaksimal = modal * (riskPct / 100);
+            let jarakSLPerLembar = hargaBeli - hargaSL;
+            if (jarakSLPerLembar <= 0) jarakSLPerLembar = 1; 
+            
+            let maxLembarSesuaiRisiko = jatahRugiMaksimal / jarakSLPerLembar;
+            let maxLotSesuaiRisiko = Math.floor(maxLembarSesuaiRisiko / 100);
+            let modalTerpakai = maxLotSesuaiRisiko * 100 * hargaBeli;
+
+            if (modalTerpakai > modal) {
+                maxLotSesuaiRisiko = Math.floor(modal / (hargaBeli * 100));
+                modalTerpakai = maxLotSesuaiRisiko * 100 * hargaBeli;
+            }
+
+            const hasilDiv = document.getElementById('hasilKalkulator');
+            hasilDiv.style.display = 'block';
+            hasilDiv.innerHTML = `
+                <div style="margin-bottom: 8px;">Rekomendasi Beli: <strong style="font-size:16px; color:var(--accent);">${maxLotSesuaiRisiko} Lot</strong></div>
+                <div style="color:var(--text-muted); margin-bottom:4px; font-size:12px;">Modal Terpakai: <strong>Rp ${modalTerpakai.toLocaleString('id-ID')}</strong></div>
+                <div style="color:var(--red); margin-bottom:12px; font-size:12px; font-weight:bold;">Potensi Rugi (Kena SL): Rp ${jatahRugiMaksimal.toLocaleString('id-ID')}</div>
+                <div style="padding-top: 10px; border-top: 1px solid rgba(79, 70, 229, 0.2); font-size: 11px; color: #4f46e5; line-height: 1.5;">
+                    <i class="fas fa-lightbulb"></i> <b>Mengapa ${maxLotSesuaiRisiko} Lot?</b><br>
+                    Jarak harga beli (Rp ${hargaBeli.toLocaleString('id-ID')}) ke Stop Loss (Rp ${hargaSL.toLocaleString('id-ID')}) adalah <b>Rp ${jarakSLPerLembar.toLocaleString('id-ID')} per lembar</b>. 
+                    Jika skenario terburuk terjadi, kerugian Anda dibatasi tepat <b>${riskPct}%</b>.
+                </div>
+            `;
+        }
+
+        // FUNGSI BARU: KLINIK PORTOFOLIO / DIAGNOSA
+        function diagnosaPorto() {
+            let avgPrice = parseFloat(document.getElementById('inputAvg').value);
+            let lot = parseFloat(document.getElementById('inputLot').value);
+            
+            {% if analisa_detail and not is_komoditas %}
+            let currentPrice = {{ harga_terakhir }};
+            let support = {{ analisa_detail.support }};
+            let resisten = {{ analisa_detail.resisten }};
+            let tren = "{{ analisa_detail.status_tren }}";
+            {% else %}
+            let currentPrice = 0; let support = 0; let resisten = 0; let tren = "";
+            {% endif %}
+
+            if (isNaN(avgPrice) || isNaN(lot) || avgPrice <= 0 || lot <= 0) {
+                alert("Mohon masukkan Harga Beli (Avg) dan jumlah Lot yang valid.");
+                return;
+            }
+
+            let modal = avgPrice * lot * 100;
+            let valuasi = currentPrice * lot * 100;
+            let profitLossRp = valuasi - modal;
+            let profitLossPct = (profitLossRp / modal) * 100;
+
+            let statusColor = profitLossRp >= 0 ? 'var(--green)' : 'var(--red)';
+            let iconSign = profitLossRp >= 0 ? '▲ +' : '▼ ';
+
+            let rekomendasiStrategi = "";
+
+            if (profitLossRp >= 0) {
+                // SKENARIO 1: SEDANG CUAN (PROFIT)
+                rekomendasiStrategi = `<strong><i class="fas fa-check-circle"></i> Strategi: Kawal Cuan (Trailing Stop)</strong><br>
+                Anda sedang dalam posisi untung. Jangan biarkan profit berubah jadi loss! Pasang batas antrean jual otomatis (Trailing Stop) di harga aman <b>Rp ${Math.max(support, avgPrice).toLocaleString('id-ID')}</b>. Jika harga terus melesat naik, target jualan rasional berikutnya ada di area resisten <b>Rp ${resisten.toLocaleString('id-ID')}</b>.`;
+            } else {
+                // SKENARIO 2: NYANGKUT TAPI MASIH AMAN (DI ATAS SUPPORT) -> TAMBAH MUATAN
+                if (currentPrice >= support) {
+                    // Hitung simulasi jika tambah muatan 1x lipat (100% dari porsi saat ini)
+                    let lotTambahan = lot; 
+                    let modalTambahan = lotTambahan * currentPrice * 100;
+                    let newAvgPrice = ((avgPrice * lot) + (currentPrice * lotTambahan)) / (lot + lotTambahan);
+
+                    // Hitung simulasi jika tambah muatan 2x lipat (Agresif / 200%)
+                    let lotTambahanAgresif = lot * 2;
+                    let modalTambahanAgresif = lotTambahanAgresif * currentPrice * 100;
+                    let newAvgPriceAgresif = ((avgPrice * lot) + (currentPrice * lotTambahanAgresif)) / (lot + lotTambahanAgresif);
+
+                    rekomendasiStrategi = `<strong><i class="fas fa-cart-plus"></i> Strategi: Hold & Average Down (Tambah Muatan)</strong><br>
+                    Posisi Anda merugi, tapi harga saat ini (Rp ${currentPrice.toLocaleString('id-ID')}) <b>MASIH BERADA DI ATAS SUPPORT (Rp ${support.toLocaleString('id-ID')})</b>. Ini adalah area pantulan (diskon) yang ideal.<br><br>
+                    Jika Anda memiliki sisa dana (<em>cash</em>), sangat disarankan untuk menurunkan Harga Rata-rata (Avg) Anda sekarang:
+                    
+                    <div style="background: rgba(255,255,255,0.8); padding: 12px; border-radius: 8px; margin-top: 10px; margin-bottom: 10px; border-left: 4px solid #10b981; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                        <b style="color:#047857; font-size:12px;"><i class="fas fa-calculator"></i> SIMULASI TAMBAH MUATAN:</b><br>
+                        <table style="width:100%; font-size:12px; margin-top:5px; color:#1c1e21;">
+                            <tr>
+                                <td style="padding:4px 0;">Beli lagi <b>${lotTambahan} Lot</b> (Rp ${(modalTambahan/1000000).toFixed(1)} Juta)</td>
+                                <td style="text-align:right;">Avg turun jadi <b>Rp ${Math.round(newAvgPrice).toLocaleString('id-ID')}</b></td>
+                            </tr>
+                            <tr style="border-top: 1px dashed #cbd5e1;">
+                                <td style="padding:4px 0;">Beli lagi <b>${lotTambahanAgresif} Lot</b> (Rp ${(modalTambahanAgresif/1000000).toFixed(1)} Juta)</td>
+                                <td style="text-align:right;">Avg turun jadi <b>Rp ${Math.round(newAvgPriceAgresif).toLocaleString('id-ID')}</b></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <em style="font-size:11px; color:#64748b;">*Hanya lakukan eksekusi beli jika MACD mulai mengarah ke atas. Jika harga malah jebol di bawah Rp ${support.toLocaleString('id-ID')}, hentikan Average Down dan lakukan Cut Loss.</em>`;
+                } 
+                // SKENARIO 3: NYANGKUT DAN JEBOL SUPPORT (BAHAYA)
+                else {
+                    rekomendasiStrategi = `<strong><i class="fas fa-exclamation-triangle"></i> Strategi: Peringatan Cut Loss ⚠️</strong><br>
+                    Peringatan Keras! Harga saat ini (Rp ${currentPrice.toLocaleString('id-ID')}) sudah <b>JEBOL DI BAWAH SUPPORT (Rp ${support.toLocaleString('id-ID')})</b>.<br><br>
+                    Menahan saham ini terlalu lama sangat berisiko turun lebih dalam karena tren sedang rusak. Pertimbangkan untuk membatasi kerugian (Cut Loss) sekarang atau kurangi 50% porsi kepemilikan Anda agar modal utama tidak terkuras habis terseret arus turun.`;
+                }
+            }
+
+            const hasilDiv = document.getElementById('hasilKlinik');
+            hasilDiv.style.display = 'block';
+            hasilDiv.innerHTML = `
+                <div style="display:flex; justify-content:space-between; border-bottom:1px solid #e5e7eb; padding-bottom:10px; margin-bottom:12px;">
+                    <div>
+                        <div style="font-size:11px; color:var(--text-muted);">Total Modal Anda:</div>
+                        <div style="font-weight:bold; font-size:14px;">Rp ${modal.toLocaleString('id-ID')}</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <div style="font-size:11px; color:var(--text-muted);">Nilai Saat Ini:</div>
+                        <div style="font-weight:bold; font-size:14px;">Rp ${valuasi.toLocaleString('id-ID')}</div>
+                    </div>
+                </div>
+                <div style="text-align:center; margin-bottom:15px; background: #f8fafc; padding: 10px; border-radius: 8px;">
+                    <div style="font-size:12px; color:var(--text-muted); margin-bottom: 3px;">Status Portofolio:</div>
+                    <div style="font-size:18px; font-weight:800; color:${statusColor};">
+                        ${iconSign}Rp ${Math.abs(profitLossRp).toLocaleString('id-ID')} (${iconSign}${Math.abs(profitLossPct).toFixed(2)}%)
+                    </div>
+                </div>
+                <div style="padding: 12px; background: rgba(139, 92, 246, 0.08); border-radius: 8px; border-left: 4px solid #8b5cf6; font-size: 13px; color: #4c1d95; line-height: 1.6;">
+                    ${rekomendasiStrategi}
+                </div>
+            `;
+        }
+
+        const daftarSaham = ["BBCA", "BBRI", "BMRI", "BBNI", "ARTO", "BRIS", "BBTN", "BDMN", "BNGA", "PNBN", "NISP", "ADRO", "PTBA", "ITMG", "PGAS", "MEDC", "AKRA", "BUMI", "HRUM", "ENRG", "INDY", "DOID", "ELSA", "BREN", "CUAN", "PGEO", "UNVR", "ICBP", "INDF", "MYOR", "AMRT", "MAPI", "CPIN", "CMRY", "GGRM", "HMSP", "MIDI", "ACES", "ERAA", "MAPA", "JPFA", "CLEO", "GOTO", "EMTK", "BUKA", "WIFI", "WIRG", "BELI", "MLPT", "TLKM", "JSMR", "EXCL", "ISAT", "WIKA", "PTPP", "ADHI", "MTEL", "TOWR", "TBIG", "META", "CMNP", "ASII", "UNTR", "AUTO", "SMSM", "HEXA", "IMAS", "BMTR", "MARK", "ARNA", "BSDE", "CTRA", "SMRA", "PWON", "ASRI", "LPKR", "SSIA", "KIJA", "DILD", "KLBF", "MIKA", "HEAL", "SIDO", "SILO", "PRDA", "TSPC", "PEHA", "BRPT", "TPIA", "INKP", "TKIM", "ANTM", "INCO", "MDKA", "BRMS", "AMMN", "MBMA", "NCKL", "SMGR", "INTP", "ESSA", "AVIA", "AALI", "GOLD", "OIL", "GAS", "COPPER", "WHEAT", "USDIDR", "US10Y"];
+        const inputElemen = document.getElementById('inputGlobal');
+        const suggestionBox = document.getElementById('suggestionBox');
+        inputElemen.addEventListener('input', function() { const ketikanUser = this.value.toUpperCase(); suggestionBox.innerHTML = ''; if (!ketikanUser) { suggestionBox.style.display = 'none'; return; } const hasilFilter = daftarSaham.filter(saham => saham.toUpperCase().includes(ketikanUser)); if (hasilFilter.length > 0) { suggestionBox.style.display = 'block'; hasilFilter.forEach(saham => { const divItem = document.createElement('div'); divItem.className = 'suggestion-item'; const regex = new RegExp(`(${ketikanUser})`, "gi"); divItem.innerHTML = saham.replace(regex, "<strong>$1</strong>"); divItem.onclick = function() { window.location.href = '/saham/' + saham; }; suggestionBox.appendChild(divItem); }); } else { suggestionBox.style.display = 'none'; } }); document.addEventListener('click', function(e) { if (e.target.id !== 'inputGlobal') suggestionBox.style.display = 'none'; }); function tekanEnter(e) { if(e.key === 'Enter') { let kode = inputElemen.value.trim(); if(kode !== "") window.location.href = '/saham/' + kode; } }
+
+        const ohlcDataRaw = {{ ohlc_data | tojson }};
+        const formattedData = ohlcDataRaw.filter(d => { return d.open !== null && d.close !== null && !isNaN(d.open) && !isNaN(d.close); }).map(d => ({ time: d.time, open: parseFloat(d.open), high: parseFloat(d.high), low: parseFloat(d.low), close: parseFloat(d.close) }));
+        let globalData = formattedData;
+        const chartContainer = document.getElementById('tvchart');
+        
+        const chartOptions = { width: chartContainer.clientWidth, height: 450, layout: { textColor: '#1c1e21', background: { type: 'solid', color: '#ffffff' } }, grid: { vertLines: { color: '#f0f2f5' }, horzLines: { color: '#f0f2f5' } }, crosshair: { mode: LightweightCharts.CrosshairMode.Normal }, timeScale: { borderColor: '#e5e7eb', timeVisible: true, secondsVisible: false, rightOffset: 5 }, rightPriceScale: { borderColor: '#e5e7eb' }, };
+        const chart = LightweightCharts.createChart(chartContainer, chartOptions);
+        const candlestickSeries = chart.addCandlestickSeries({ upColor: '#26a69a', downColor: '#ef5350', borderVisible: false, wickUpColor: '#26a69a', wickDownColor: '#ef5350' });
+        const lineSeries = chart.addLineSeries({ color: '#1877f2', lineWidth: 2, crosshairMarkerVisible: true });
+
+        candlestickSeries.setData(globalData);
+        window.addEventListener('resize', () => { chart.applyOptions({ width: chartContainer.clientWidth }); });
+
+        function setChartType(type) { document.getElementById('btn-candle').classList.remove('active'); document.getElementById('btn-line').classList.remove('active'); document.getElementById(`btn-${type}`).classList.add('active'); if (type === 'candle') { lineSeries.setData([]); candlestickSeries.setData(globalData); } else { candlestickSeries.setData([]); const lineData = globalData.map(d => ({ time: d.time, value: d.close })); lineSeries.setData(lineData); } chart.timeScale().fitContent(); }
+        function setTimeframe(bars) { if(event && event.target && event.target.classList.contains('btn-tool')) { document.querySelectorAll('#waktu-group .btn-tool').forEach(btn => btn.classList.remove('active')); event.target.classList.add('active'); } if (!chart || globalData.length === 0) return; if (bars === 0 || globalData.length <= bars) { chart.timeScale().fitContent(); return; } const startIndex = globalData.length - bars; chart.timeScale().setVisibleRange({ from: globalData[startIndex].time, to: globalData[globalData.length - 1].time }); }
+
+        setTimeout(() => { const activeZoomBtn = document.querySelector('#waktu-group .btn-tool.active'); if(activeZoomBtn) activeZoomBtn.click(); else chart.timeScale().fitContent(); }, 150);
+    </script>
+</body>
+</html>

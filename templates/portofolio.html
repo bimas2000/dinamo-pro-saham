@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portofolio Saya - DINAMO Pro</title>
+    <meta http-equiv="refresh" content="60">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        :root { --bg-color: #f0f2f5; --sidebar-color: #3b5998; --card-bg: #ffffff; --text-main: #1c1e21; --text-muted: #65676b; --accent: #1877f2; --green: #31a24c; --red: #e41e3f; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); margin: 0; display: flex; height: 100vh; overflow: hidden; color: var(--text-main);}
+        .sidebar { width: 220px; background-color: var(--sidebar-color); color: white; display: flex; flex-direction: column; padding: 20px 0;}
+        .brand { font-size: 24px; font-weight: 800; padding: 0 20px 30px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 10px;}
+        .menu-item { padding: 15px 25px; color: rgba(255,255,255,0.7); text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 15px; transition: 0.3s;}
+        .menu-item:hover, .menu-item.active { background-color: rgba(255,255,255,0.1); color: white; border-left: 4px solid white;}
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;}
+        h2 { margin: 0; font-size: 26px; color: #1c1e21;}
+        .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 25px; }
+        .sum-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); border: 1px solid #e5e7eb;}
+        .sum-title { font-size: 13px; color: var(--text-muted); font-weight: 600; margin-bottom: 8px; text-transform: uppercase;}
+        .sum-val { font-size: 24px; font-weight: 800; }
+        .form-card { background: linear-gradient(to right, #f8fafc, #eef2ff); padding: 20px; border-radius: 12px; margin-bottom: 25px; border-left: 4px solid #4f46e5;}
+        .form-row { display: flex; gap: 15px; align-items: flex-end;}
+        .form-group { flex: 1; position: relative; }
+        .form-group label { display: block; font-size: 12px; font-weight: bold; color: #3730a3; margin-bottom: 5px;}
+        .form-control { width: 100%; padding: 10px; border: 1px solid #c7d2fe; border-radius: 6px; box-sizing: border-box; font-family: inherit; font-weight: 600;}
+        .btn-submit { background: #4f46e5; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; height: 38px;}
+        .btn-submit:hover { background: #4338ca; }
+        .autocomplete-suggestions { position: absolute; top: 100%; left: 0; right: 0; background: white; border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); max-height: 200px; overflow-y: auto; z-index: 999; display: none; margin-top: 5px; border: 1px solid #e5e7eb;}
+        .suggestion-item { padding: 10px 15px; cursor: pointer; font-size: 13px; border-bottom: 1px solid #f0f2f5; transition: 0.2s;}
+        .suggestion-item:hover { background-color: #f0f2f5; color: var(--accent); font-weight: bold; padding-left: 20px;}
+        .card { background: var(--card-bg); border-radius: 12px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        table { border-collapse: collapse; width: 100%; font-size: 14px; }
+        th { background-color: #f8f9fa; color: #65676b; font-size: 11px; padding: 15px 10px; text-align: left; border-bottom: 2px solid #e5e7eb; font-weight: 800; cursor: pointer; transition: 0.2s; white-space: nowrap;}
+        th:hover { background-color: #e2e8f0; color: #1c1e21; }
+        td { padding: 15px 10px; border-bottom: 1px solid #f0f2f5; vertical-align: middle;}
+        .main-row { cursor: pointer; transition: background-color 0.2s; }
+        .main-row:hover { background-color: #f8fafc; }
+        .link-saham { color: #1c1e21; text-decoration: none; font-weight: 800; font-size: 16px; display: inline-block;}
+        .link-saham:hover { color: var(--accent); text-decoration: underline;}
+        .naik { color: var(--green); } .turun { color: var(--red); }
+        .tindakan-badge { padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; display: inline-block;}
+        .expandable-row td { padding: 0 !important; border-bottom: 2px solid #e5e7eb !important; }
+        .detail-content { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; padding: 20px 25px; background: #f8fafc;}
+        .mini-card { background: white; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .mini-title { font-size: 13px; font-weight: bold; color: #64748b; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .mini-text { font-size: 13px; margin-bottom: 8px; display: flex; justify-content: space-between;}
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand"><i class="fas fa-chart-pie"></i> DINAMO Pro</div>
+        <a href="/" class="menu-item"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="/portofolio" class="menu-item active"><i class="fas fa-wallet"></i> Portofolio</a>
+        <a href="/favorit" class="menu-item"><i class="fas fa-star"></i> Watchlist</a>
+        <a href="/screener" class="menu-item"><i class="fas fa-filter"></i> Screener</a>
+        <div style="margin-top: auto; padding: 20px; font-size: 11px; color: rgba(255,255,255,0.4);">Sistem Analisa Terpadu BEI</div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-header">
+            <h2><i class="fas fa-wallet" style="color: var(--accent); margin-right: 10px;"></i>Portofolio Pribadi</h2>
+            <div style="font-size: 12px; color: #1877f2; font-weight: 700; background: #eef2ff; padding: 8px 15px; border-radius: 20px; border: 1px solid #c7d2fe;">
+                <i class="fas fa-sync-alt"></i> Update: {{ waktu_update }}
+            </div>
+        </div>
+
+        <div class="summary-grid">
+            <div class="sum-card">
+                <div class="sum-title">Total Modal (Investasi)</div>
+                <div class="sum-val">Rp {{ "{:,}".format(total_modal|int).replace(',', '.') }}</div>
+            </div>
+            <div class="sum-card">
+                <div class="sum-title">Total Valuasi Saat Ini</div>
+                <div class="sum-val">Rp {{ "{:,}".format(total_valuasi|int).replace(',', '.') }}</div>
+            </div>
+            <div class="sum-card" style="background: {% if total_valuasi >= total_modal %}#dcfce7{% else %}#fee2e2{% endif %}; border-color: transparent;">
+                <div class="sum-title" style="color: {% if total_valuasi >= total_modal %}#15803d{% else %}#b91c1c{% endif %};">Total Floating P/L</div>
+                <div class="sum-val {% if total_valuasi >= total_modal %}naik{% else %}turun{% endif %}">
+                    {% if total_valuasi >= total_modal %}▲ +{% else %}▼ {% endif %}Rp {{ "{:,}".format((total_valuasi - total_modal)|abs|int).replace(',', '.') }} 
+                    <span style="font-size: 16px;">({% if total_modal > 0 %}{{ "{:.2f}".format(((total_valuasi - total_modal) / total_modal) * 100) }}%{% else %}0%{% endif %})</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <form action="/tambah_porto" method="POST" class="form-row" onsubmit="return confirm('⚠️ KONFIRMASI SISTEM\n\nApakah Anda yakin ingin memasukkan data Portofolio ini?');">
+                <input type="hidden" name="jenis_transaksi" value="BELI">
+                <div class="form-group">
+                    <label>Kode Saham</label>
+                    <input type="text" id="inputKodePorto" name="kode" class="form-control" placeholder="Ketik lalu pilih..." autocomplete="off" required>
+                    <div id="suggestionPorto" class="autocomplete-suggestions"></div>
+                </div>
+                <div class="form-group">
+                    <label>Harga Beli (Avg)</label>
+                    <input type="number" step="any" name="avg_price" class="form-control" placeholder="Cth: 220" required>
+                </div>
+                <div class="form-group">
+                    <label>Jumlah Lot</label>
+                    <input type="number" name="lot" class="form-control" placeholder="Cth: 100" required>
+                </div>
+                <button type="submit" class="btn-submit"><i class="fas fa-plus"></i> Tambah Muatan</button>
+            </form>
+        </div>
+
+        <div class="card" style="padding: 0; overflow: hidden; margin-bottom: 40px;">
+            <table id="portoTable" data-sort-dir="asc">
+                <thead>
+                    <tr>
+                        <th onclick="sortTable(0, 'str')">EMITEN ⇅</th>
+                        <th onclick="sortTable(1, 'num')">MODAL (AVG VAL) ⇅</th>
+                        <th onclick="sortTable(2, 'num')">VALUASI (M.VAL) ⇅</th>
+                        <th onclick="sortTable(3, 'num')">FLOATING P/L ⇅</th>
+                        <th onclick="sortTable(4, 'num')">SUPPORT AI ⇅</th>
+                        <th onclick="sortTable(5, 'str')">TINDAKAN AI ⇅</th>
+                        <th style="text-align: center;">AKSI</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in porto %}
+                    <tr class="main-row" onclick="toggleDetail('{{ p.kode }}')">
+                        <td data-sort="{{ p.kode }}" style="padding-left: 20px;"><i class="fas fa-chevron-right" id="icon-{{ p.kode }}" style="color:#9ca3af; font-size:12px; margin-right:8px; transition:0.3s;"></i> <a href="/saham/{{ p.kode }}" onclick="event.stopPropagation();" class="link-saham">{{ p.kode }}</a></td>
+                        <td data-sort="{{ p.modal }}"><div style="font-weight: bold; font-size: 14px;">Rp {{ "{:,}".format(p.modal|int).replace(',', '.') }}</div><div style="font-size: 11px; color: var(--text-muted);">Avg: {{ p.avg_price|int }} ({{ p.lot }} Lot)</div></td>
+                        <td data-sort="{{ p.valuasi }}"><div style="font-weight: bold; font-size: 14px; color: #1e3a8a;">Rp {{ "{:,}".format(p.valuasi|int).replace(',', '.') }}</div><div style="font-size: 11px; color: var(--text-muted);">Harga: {{ p.current_price|int }}</div></td>
+                        <td data-sort="{{ p.pl_rp }}">
+                            <div class="{% if p.pl_rp > 0 %}naik{% elif p.pl_rp < 0 %}turun{% endif %}" style="font-weight: 800; font-size: 14px;">{% if p.pl_rp > 0 %}▲ +{% elif p.pl_rp < 0 %}▼ {% endif %}Rp {{ "{:,}".format(p.pl_rp|abs|int).replace(',', '.') }}</div>
+                            <div class="{% if p.pl_rp > 0 %}naik{% elif p.pl_rp < 0 %}turun{% endif %}" style="font-size: 12px; font-weight: bold;">({{ p.pl_pct|round(2) }}%)</div>
+                        </td>
+                        <td data-sort="{{ p.support }}"><div style="font-size: 13px; font-weight: 600;">Rp {{ "{:,}".format(p.support|int).replace(',', '.') }}</div></td>
+                        <td data-sort="{{ p.tindakan }}"><span class="tindakan-badge" style="background: {% if 'Cuan' in p.tindakan %}#dcfce7{% elif 'Wait' in p.tindakan %}#fef3c7{% else %}#fee2e2{% endif %}; color: {% if 'Cuan' in p.tindakan %}#15803d{% elif 'Wait' in p.tindakan %}#92400e{% else %}#b91c1c{% endif %};">{{ p.tindakan }}</span></td>
+                        <td style="text-align: center;"><a href="/hapus_porto/{{ p.kode }}" onclick="event.stopPropagation();" style="color:var(--red); text-decoration:none; font-size:16px;" title="Hapus Semua"><i class="fas fa-times-circle"></i></a></td>
+                    </tr>
+                    
+                    <tr id="detail-{{ p.kode }}" class="expandable-row" style="display: none;">
+                        <td colspan="7">
+                            <div class="detail-content">
+                                
+                                <div class="mini-card">
+                                    <div class="mini-title"><i class="fas fa-microchip"></i> Indikator Teknikal AI</div>
+                                    <div class="mini-text"><span style="color:#65676b;">Rekomendasi:</span> <strong>{{ p.rekomendasi }}</strong></div>
+                                    <div class="mini-text"><span style="color:#65676b;">Tren (SMA20):</span> <strong>Rp {{ "{:,}".format(p.sma20).replace(',', '.') }}</strong></div>
+                                    <div class="mini-text"><span style="color:#65676b;">Momentum (RSI):</span> <strong>{{ p.rsi }}</strong></div>
+                                    <div class="mini-text"><span style="color:#65676b;">Arah MACD:</span> <strong>{{ p.macd }}</strong></div>
+                                    
+                                    <div style="margin-top: 15px; padding: 10px; background: #f1f5f9; border-radius: 6px; font-size: 11px; color: #475569; border-left: 3px solid #94a3b8; line-height: 1.5;">
+                                        <b>💡 Terjemahan Kondisi Pasar:</b><br>
+                                        • Tren: Harga saat ini {% if p.current_price > p.sma20 %}<span style="color:var(--green); font-weight:bold;">di atas SMA20</span> (Uptrend).{% else %}<span style="color:var(--red); font-weight:bold;">di bawah SMA20</span> (Downtrend).{% endif %}<br>
+                                        • RSI: Area {% if p.rsi < 30 %}<b>Oversold (Jenuh Jual)</b>, potensi memantul naik.{% elif p.rsi > 70 %}<b>Overbought (Jenuh Beli)</b>, sangat rawan koreksi jatuh.{% else %}<b>Netral</b>, pergerakan stabil.{% endif %}<br>
+                                        • MACD: Posisi ({% if p.macd > 0 %}Positif{% else %}Negatif{% endif %}) menandakan {% if p.macd > 0 %}<b>dorongan Beli (Bullish) kuat</b>.{% else %}<b>tekanan Jual (Bearish) masih mendominasi</b>.{% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="mini-card">
+                                    <div class="mini-title"><i class="fas fa-bullseye"></i> Target & Batas Risiko</div>
+                                    <select id="tf-{{ p.kode }}" onchange="changeTF('{{ p.kode }}')" style="width: 100%; padding: 6px; margin-bottom: 12px; border-radius: 6px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 12px; font-weight: bold; color: #1e293b; background: #f8fafc; cursor: pointer;">
+                                        <option value="swing">⏱️ Mode Swing (1-4 Minggu)</option>
+                                        <option value="scalp">⚡ Mode Scalping (1-3 Hari)</option>
+                                        <option value="invest">📅 Mode Invest (3-12 Bulan)</option>
+                                    </select>
+
+                                    <div id="target-swing-{{ p.kode }}">
+                                        <div class="mini-text"><span style="color:#65676b;">Target Jual (TP):</span> <strong style="color:var(--green);">Rp {{ "{:,}".format(p.swing_tp).replace(',', '.') }}</strong></div>
+                                        <div class="mini-text"><span style="color:#65676b;">Batas Waspada (SL):</span> <strong style="color:var(--red);">Rp {{ "{:,}".format(p.swing_sl).replace(',', '.') }}</strong></div>
+                                    </div>
+                                    <div id="target-scalp-{{ p.kode }}" style="display: none;">
+                                        <div class="mini-text"><span style="color:#65676b;">Target Cepat (TP):</span> <strong style="color:var(--green);">Rp {{ "{:,}".format(p.scalp_tp).replace(',', '.') }}</strong></div>
+                                        <div class="mini-text"><span style="color:#65676b;">Cutloss Ketat (SL):</span> <strong style="color:var(--red);">Rp {{ "{:,}".format(p.scalp_sl).replace(',', '.') }}</strong></div>
+                                    </div>
+                                    <div id="target-invest-{{ p.kode }}" style="display: none;">
+                                        <div class="mini-text"><span style="color:#65676b;">Target Jauh (TP):</span> <strong style="color:var(--green);">Rp {{ "{:,}".format(p.invest_tp).replace(',', '.') }}</strong></div>
+                                        <div class="mini-text"><span style="color:#65676b;">Toleransi Turun (SL):</span> <strong style="color:var(--red);">Rp {{ "{:,}".format(p.invest_sl).replace(',', '.') }}</strong></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mini-card" style="border-left: 4px solid #4f46e5; background: rgba(79,70,229,0.03); grid-column: 1 / -1;">
+                                    <div class="mini-title" style="color:#4f46e5;"><i class="fas fa-user-md"></i> Strategi Khusus & Simulasi Manual</div>
+                                    
+                                    <div style="font-size: 13px; line-height: 1.5; color: #312e81; margin-bottom: 20px;">
+                                        {% if p.pl_rp >= 0 %}
+                                            <i class="fas fa-check-circle" style="color:var(--green);"></i> <b>Kawal Cuan (Trailing Stop):</b> Jangan biarkan profit berubah jadi loss! Pasang batas antrean jual otomatis di <b>Rp {{ "{:,}".format(p.support|int).replace(',', '.') }}</b>. Jika harga terus melesat, target jualan rasional berikutnya ada di area <b>Rp {{ "{:,}".format(p.swing_tp|int).replace(',', '.') }}</b>.
+                                            
+                                            {% if p.lot > 1 %}
+                                            {% set lot_jual = (p.lot / 2)|round(0, 'ceil')|int %}
+                                            {% set cuan_rp = (p.current_price - p.avg_price) * lot_jual * 100 %}
+                                            <div style="background: rgba(255,255,255,0.8); padding: 12px; border-radius: 8px; margin-top: 15px; margin-bottom: 10px; border-left: 4px solid #f59e0b; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                                                <b style="color:#b45309; font-size:12px;"><i class="fas fa-hand-holding-usd"></i> SIMULASI JUAL PARSIAL (AMANKAN CUAN):</b><br>
+                                                <p style="font-size:11px; color:#64748b; margin: 4px 0 8px 0;">Jual separuh muatan untuk merealisasikan profit, biarkan sisa lot berlari mengikuti tren.</p>
+                                                <table style="width:100%; font-size:12px; color:#1c1e21; border-collapse: collapse;">
+                                                    <tr>
+                                                        <td style="padding:6px 0;">Jual <b>{{ lot_jual }} Lot</b> di harga pasar (Rp {{ "{:,}".format(p.current_price|int).replace(',', '.') }})<br>
+                                                        <span style="color:var(--green); font-size:11px; font-weight:bold;">+ Profit Masuk Kantong: Rp {{ "{:,}".format(cuan_rp|int).replace(',', '.') }}</span></td>
+                                                        <td style="text-align:right; vertical-align:middle;">
+                                                            <button onclick="konfirmasiTransaksi('{{ p.kode }}', {{ p.current_price|int }}, {{ lot_jual }}, 'JUAL')" style="background:#f59e0b; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:bold; transition:0.2s; box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);">Eksekusi Jual</button>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                            {% endif %}
+                                        
+                                        {% elif p.current_price >= p.support %}
+                                            Posisi Anda saat ini merugi, tapi harga <b>MASIH AMAN DI ATAS SUPPORT TERKINI</b>. Ini adalah area pantulan (diskon) yang ideal.<br><br>
+                                            
+                                            {% set lot_1x = p.lot %}
+                                            
+                                            <div style="background: rgba(255,255,255,0.8); padding: 12px; border-radius: 8px; margin-top: 10px; margin-bottom: 10px; border-left: 4px solid #10b981; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                                                <b style="color:#047857; font-size:12px;"><i class="fas fa-cart-plus"></i> SARAN TAMBAH MUATAN (AVERAGE DOWN):</b><br>
+                                                <table style="width:100%; font-size:12px; margin-top:5px; color:#1c1e21; border-collapse: collapse;">
+                                                    <tr>
+                                                        <td style="padding:6px 0;">Saran beli 1x Lipat: <b>{{ lot_1x }} Lot</b> di harga pasar (Rp {{ "{:,}".format(p.current_price|int).replace(',', '.') }})</td>
+                                                        <td style="text-align:right;">
+                                                            <button onclick="salinKeKalkulator('{{ p.kode }}', {{ p.current_price|int }}, {{ lot_1x }})" style="background:#f8fafc; color:#10b981; border:1px solid #10b981; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:bold; transition:0.2s;"><i class="fas fa-arrow-down"></i> Hitung Detail & Risiko</button>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                        
+                                        {% else %}
+                                            <b style="color:var(--red);"><i class="fas fa-exclamation-triangle"></i> Peringatan Cut Loss!</b> Harga saat ini sudah <b>JEBOL DI BAWAH SUPPORT (Rp {{ "{:,}".format(p.support|int).replace(',', '.') }})</b>.<br>
+                                            Menahan saham ini terlalu lama sangat berisiko turun lebih dalam.
+                                        {% endif %}
+                                    </div>
+
+                                    <div style="background: rgba(255,255,255,0.9); padding: 15px; border-radius: 8px; border-left: 4px solid #3b82f6; box-shadow: 0 2px 4px rgba(0,0,0,0.03);">
+                                        <b style="color:#2563eb; font-size:12px;"><i class="fas fa-calculator"></i> KALKULATOR SIMULASI TINGKAT LANJUT:</b>
+                                        <p style="font-size:11px; color:#64748b; margin: 4px 0 10px 0;">Hitung ulang proyeksi Target Cuan & Cut Loss jika Anda membeli di harga berapapun.</p>
+                                        
+                                        <div style="display: flex; gap: 10px;">
+                                            <input type="number" id="man_harga_{{ p.kode }}" value="{{ p.current_price|int }}" placeholder="Harga Beli" style="flex: 1; padding: 8px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; font-weight:bold;">
+                                            <input type="number" id="man_lot_{{ p.kode }}" value="{{ p.lot }}" placeholder="Jumlah Lot" style="flex: 1; padding: 8px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; font-weight:bold;">
+                                            <button id="btn_sim_{{ p.kode }}" onclick="hitungManual('{{ p.kode }}', {{ p.avg_price }}, {{ p.lot }}, {{ p.support }})" style="background:#3b82f6; color:white; border:none; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer; padding: 0 15px; transition: 0.2s;">Simulasikan</button>
+                                        </div>
+
+                                        <div id="man_result_{{ p.kode }}" style="display: none; margin-top: 15px; padding-top: 15px; border-top: 1px dashed #cbd5e1; font-size: 13px;">
+                                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; background: #f0fdf4; padding: 10px; border-radius: 6px; border: 1px solid #bbf7d0;">
+                                                <div>
+                                                    <div style="font-size:11px; color:#64748b;">Modal Tambahan:</div>
+                                                    <strong id="man_dana_{{ p.kode }}" style="color:#1c1e21;">-</strong>
+                                                </div>
+                                                <div>
+                                                    <div style="font-size:11px; color:#64748b;">Harga Avg Baru Anda:</div>
+                                                    <strong id="man_avg_{{ p.kode }}" style="color:var(--accent); font-size:15px;">-</strong>
+                                                </div>
+                                                <div id="man_risk_tp_{{ p.kode }}" style="grid-column: 1 / -1;"></div>
+                                            </div>
+                                            <button id="man_btn_{{ p.kode }}" style="width: 100%; background: #10b981; color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px;"><i class="fas fa-shopping-cart"></i> Eksekusi Pembelian Manual Ini</button>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if porto|length == 0 %}
+                    <tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);"><i class="fas fa-box-open" style="font-size: 40px; color: #cbd5e1; margin-bottom: 10px; display: block;"></i>Portofolio Anda masih kosong. Ketik kode saham di form atas untuk mulai!</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="top-header" style="margin-top: 20px; border-top: 2px solid #e5e7eb; padding-top: 30px;">
+            <h2><i class="fas fa-history" style="color: var(--accent); margin-right: 10px;"></i>Riwayat Transaksi</h2>
+        </div>
+        
+        <div class="card" style="padding: 0; overflow: hidden; margin-bottom: 40px;">
+            <table>
+                <thead>
+                    <tr><th style="padding-left: 25px;">Waktu Eksekusi</th><th>Kode Saham</th><th>Tipe</th><th>Harga Eksekusi</th><th>Jumlah Lot</th><th>Total Nilai (Rp)</th></tr>
+                </thead>
+                <tbody>
+                    {% for r in riwayat %}
+                    <tr>
+                        <td style="padding-left: 25px; color: var(--text-muted); font-size: 13px;">{{ r[4] }}</td>
+                        <td><strong style="font-size: 15px;">{{ r[0].replace('.JK', '') }}</strong></td>
+                        <td>
+                            {% if r[1] == 'BELI' %}
+                            <span style="background: #dcfce7; color: #15803d; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 11px;"><i class="fas fa-shopping-cart"></i> BELI</span>
+                            {% else %}
+                            <span style="background: #fef3c7; color: #b45309; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 11px;"><i class="fas fa-cash-register"></i> JUAL</span>
+                            {% endif %}
+                        </td>
+                        <td><strong style="font-size: 14px;">Rp {{ "{:,}".format(r[2]|int).replace(',', '.') }}</strong></td>
+                        <td><strong>{{ r[3] }}</strong> Lot</td>
+                        <td style="font-weight: 800; color: #1c1e21;">Rp {{ "{:,}".format((r[2] * r[3] * 100)|int).replace(',', '.') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <form id="formQuickBuy" action="/tambah_porto" method="POST" style="display: none;">
+            <input type="hidden" name="kode" id="qb_kode">
+            <input type="hidden" name="avg_price" id="qb_harga">
+            <input type="hidden" name="lot" id="qb_lot">
+            <input type="hidden" name="jenis_transaksi" id="qb_jenis" value="BELI">
+        </form>
+
+    </div>
+
+    <script>
+        function sortTable(colIdx, type) {
+            const table = document.getElementById("portoTable");
+            const tbody = table.querySelector("tbody");
+            const mainRows = Array.from(tbody.querySelectorAll(".main-row"));
+            
+            let isAsc = table.getAttribute("data-sort-dir") === "asc";
+            let dir = isAsc ? -1 : 1;
+            table.setAttribute("data-sort-dir", isAsc ? "desc" : "asc");
+
+            mainRows.sort((a, b) => {
+                let valA = a.cells[colIdx].getAttribute("data-sort") || a.cells[colIdx].innerText;
+                let valB = b.cells[colIdx].getAttribute("data-sort") || b.cells[colIdx].innerText;
+                if(type === 'num') { valA = parseFloat(valA); valB = parseFloat(valB); } 
+                else { valA = valA.toLowerCase(); valB = valB.toLowerCase(); }
+                if (valA < valB) return -1 * dir;
+                if (valA > valB) return 1 * dir;
+                return 0;
+            });
+
+            mainRows.forEach(row => {
+                tbody.appendChild(row); 
+                const detailId = row.getAttribute("onclick").match(/'([^']+)'/)[1];
+                const detailRow = document.getElementById("detail-" + detailId);
+                if(detailRow) tbody.appendChild(detailRow); 
+            });
+        }
+
+        function toggleDetail(kode) {
+            const detailRow = document.getElementById('detail-' + kode);
+            const icon = document.getElementById('icon-' + kode);
+            if (detailRow.style.display === 'none') {
+                detailRow.style.display = 'table-row';
+                icon.style.transform = 'rotate(90deg)';
+                icon.style.color = 'var(--accent)';
+            } else {
+                detailRow.style.display = 'none';
+                icon.style.transform = 'rotate(0deg)';
+                icon.style.color = '#9ca3af';
+            }
+        }
+
+        function changeTF(kode) {
+            let val = document.getElementById('tf-' + kode).value;
+            document.getElementById('target-swing-' + kode).style.display = (val === 'swing') ? 'block' : 'none';
+            document.getElementById('target-scalp-' + kode).style.display = (val === 'scalp') ? 'block' : 'none';
+            document.getElementById('target-invest-' + kode).style.display = (val === 'invest') ? 'block' : 'none';
+
+            let calcResult = document.getElementById('man_result_' + kode);
+            if (calcResult.style.display === 'block') {
+                document.getElementById('btn_sim_' + kode).click();
+            }
+        }
+
+        function salinKeKalkulator(kode, harga, lot) {
+            document.getElementById('man_harga_' + kode).value = harga;
+            document.getElementById('man_lot_' + kode).value = lot;
+            document.getElementById('btn_sim_' + kode).click();
+            document.getElementById('man_result_' + kode).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function hitungManual(kode, oldAvg, oldLot, support) {
+            let inputHarga = parseFloat(document.getElementById('man_harga_' + kode).value);
+            let inputLot = parseFloat(document.getElementById('man_lot_' + kode).value);
+            
+            if (isNaN(inputHarga) || isNaN(inputLot) || inputHarga <= 0 || inputLot <= 0) {
+                alert("Mohon masukkan angka Harga dan Lot yang valid!"); return;
+            }
+
+            let totalDana = inputHarga * inputLot * 100;
+            let newLot = oldLot + inputLot;
+            let newAvg = ((oldAvg * oldLot) + (inputHarga * inputLot)) / newLot;
+
+            let tf = document.getElementById('tf-' + kode).value;
+            let targetJual, batasRisiko, labelTF;
+
+            if (tf === 'swing') { targetJual = newAvg * 1.05; batasRisiko = support * 0.95; labelTF = "Swing (Min 5%)"; } 
+            else if (tf === 'scalp') { targetJual = newAvg * 1.03; batasRisiko = newAvg * 0.98; labelTF = "Scalping (3%)"; } 
+            else { targetJual = newAvg * 1.25; batasRisiko = support * 0.85; labelTF = "Investasi (25%)"; }
+
+            let jarakSL = newAvg - batasRisiko;
+            let persenSL = (jarakSL / newAvg) * 100;
+            let warnaSL = persenSL > 7 ? "var(--red)" : "var(--green)";
+            let jarakTP = targetJual - newAvg;
+            let persenTP = (jarakTP / newAvg) * 100;
+
+            document.getElementById('man_avg_' + kode).innerText = "Rp " + Math.round(newAvg).toLocaleString('id-ID');
+            document.getElementById('man_dana_' + kode).innerText = "Rp " + totalDana.toLocaleString('id-ID');
+            
+            document.getElementById('man_risk_tp_' + kode).innerHTML = `
+                <div style="padding-top:10px; border-top:1px solid #cbd5e1; display:flex; justify-content:space-between;">
+                    <div><span style="font-size:11px; color:#64748b;">Target Cuan ${labelTF}:</span><br><strong style="color:var(--green)">Rp ${Math.round(targetJual).toLocaleString('id-ID')} (+${persenTP.toFixed(1)}%)</strong></div>
+                    <div style="text-align:right;"><span style="font-size:11px; color:#64748b;">Titik Cut Loss (${tf === 'scalp' ? 'Dari Avg' : 'Support'}):</span><br><strong style="color:${warnaSL}">Rp ${Math.round(batasRisiko).toLocaleString('id-ID')} (-${persenSL.toFixed(1)}%)</strong></div>
+                </div>
+            `;
+            
+            document.getElementById('man_result_' + kode).style.display = 'block';
+
+            let btnEksekusi = document.getElementById('man_btn_' + kode);
+            btnEksekusi.onclick = function() { konfirmasiTransaksi(kode, inputHarga, inputLot, 'BELI'); };
+        }
+
+        // FUNGSI TRANSAKSI UNIVERSAL (BISA BELI BISA JUAL)
+        function konfirmasiTransaksi(kode, harga, lot, jenis) {
+            let totalRp = harga * lot * 100;
+            let verb = jenis === 'JUAL' ? 'menjual (take profit)' : 'menambah (average down)';
+            let title = jenis === 'JUAL' ? '⚠️ KONFIRMASI JUAL PARSIAL ⚠️' : '⚠️ KONFIRMASI BELI ⚠️';
+            
+            if (confirm(`${title}\n\nSaham: ${kode.replace('.JK', '')}\nHarga: Rp ${harga.toLocaleString('id-ID')}\nLot: ${lot}\nTotal Dana: Rp ${totalRp.toLocaleString('id-ID')}\n\nLanjutkan proses ${verb}?`)) {
+                document.getElementById('qb_kode').value = kode;
+                document.getElementById('qb_harga').value = harga;
+                document.getElementById('qb_lot').value = lot;
+                document.getElementById('qb_jenis').value = jenis;
+                document.getElementById('formQuickBuy').submit();
+            }
+        }
+
+        const daftarSaham = ["BBCA", "BBRI", "BMRI", "BBNI", "ARTO", "BRIS", "BBTN", "BDMN", "BNGA", "PNBN", "NISP", "ADRO", "PTBA", "ITMG", "PGAS", "MEDC", "AKRA", "BUMI", "HRUM", "ENRG", "INDY", "DOID", "ELSA", "BREN", "CUAN", "PGEO", "UNVR", "ICBP", "INDF", "MYOR", "AMRT", "MAPI", "CPIN", "CMRY", "GGRM", "HMSP", "MIDI", "ACES", "ERAA", "MAPA", "JPFA", "CLEO", "GOTO", "EMTK", "BUKA", "WIFI", "WIRG", "BELI", "MLPT", "TLKM", "JSMR", "EXCL", "ISAT", "WIKA", "PTPP", "ADHI", "MTEL", "TOWR", "TBIG", "META", "CMNP", "ASII", "UNTR", "AUTO", "SMSM", "HEXA", "IMAS", "BMTR", "MARK", "ARNA", "BSDE", "CTRA", "SMRA", "PWON", "ASRI", "LPKR", "SSIA", "KIJA", "DILD", "KLBF", "MIKA", "HEAL", "SIDO", "SILO", "PRDA", "TSPC", "PEHA", "BRPT", "TPIA", "INKP", "TKIM", "ANTM", "INCO", "MDKA", "BRMS", "AMMN", "MBMA", "NCKL", "SMGR", "INTP", "ESSA", "AVIA", "AALI"];
+        const inputPorto = document.getElementById('inputKodePorto');
+        const suggestBox = document.getElementById('suggestionPorto');
+        inputPorto.addEventListener('input', function() { 
+            const ketik = this.value.toUpperCase(); suggestBox.innerHTML = ''; 
+            if (!ketik) { suggestBox.style.display = 'none'; return; } 
+            const hasilFilter = daftarSaham.filter(saham => saham.toUpperCase().includes(ketik)); 
+            if (hasilFilter.length > 0) { 
+                suggestBox.style.display = 'block'; 
+                hasilFilter.forEach(saham => { 
+                    const divItem = document.createElement('div'); divItem.className = 'suggestion-item'; 
+                    const regex = new RegExp(`(${ketik})`, "gi"); divItem.innerHTML = saham.replace(regex, "<strong>$1</strong>"); 
+                    divItem.onclick = function() { inputPorto.value = saham; suggestBox.style.display = 'none'; }; 
+                    suggestBox.appendChild(divItem); 
+                }); 
+            } else { suggestBox.style.display = 'none'; } 
+        }); 
+        document.addEventListener('click', function(e) { if (e.target.id !== 'inputKodePorto') suggestBox.style.display = 'none'; });
+    </script>
+</body>
+</html>

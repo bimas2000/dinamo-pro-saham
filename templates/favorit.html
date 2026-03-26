@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watchlist Favorit - DINAMO Pro</title>
+    <!-- Auto-refresh halaman setiap 3 menit (60 detik) -->
+    <meta http-equiv="refresh" content="60">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/peity@3.3.0/jquery.peity.min.js"></script>
+    
+    <style>
+        :root { --bg-color: #f0f2f5; --sidebar-color: #3b5998; --card-bg: #ffffff; --text-main: #1c1e21; --text-muted: #65676b; --accent: #1877f2; --green: #31a24c; --red: #e41e3f; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); margin: 0; display: flex; height: 100vh; overflow: hidden; color: var(--text-main);}
+        
+        .sidebar { width: 220px; background-color: var(--sidebar-color); color: white; display: flex; flex-direction: column; padding: 20px 0;}
+        .brand { font-size: 24px; font-weight: bold; padding: 0 20px 30px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 10px;}
+        .menu-item { padding: 15px 25px; color: rgba(255,255,255,0.7); text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 15px; transition: 0.3s;}
+        .menu-item:hover, .menu-item.active { background-color: rgba(255,255,255,0.1); color: white; border-left: 4px solid white;}
+        
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;}
+        h2 { margin: 0; font-size: 26px;}
+        
+        /* KOTAK KAMUS */
+        .kamus-box { background-color: #eef2ff; border-left: 4px solid #4f46e5; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; line-height: 1.6; color: #374151;}
+        
+        .card { background: var(--card-bg); border-radius: 12px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        table { border-collapse: collapse; width: 100%; font-size: 14px; }
+        th { background-color: #f8f9fa; color: #65676b; text-transform: uppercase; font-size: 12px; padding: 15px 12px; text-align: left; border-bottom: 2px solid #e5e7eb; font-weight: 700;}
+        td { padding: 15px 12px; border-bottom: 1px solid #f0f2f5; vertical-align: middle;}
+        tr:hover { background-color: #f8fafc; }
+        .link-saham { color: #1c1e21; text-decoration: none; font-weight: 700; font-size: 16px; display: block;}
+        .link-saham:hover { color: var(--accent); }
+        .vol-text { font-size: 12px; color: var(--text-muted); display: block; margin-top: 3px;}
+        
+        .rsi-container { width: 120px; background-color: #e5e7eb; border-radius: 10px; height: 8px; margin-top: 5px; overflow: hidden; position: relative;}
+        .rsi-bar { height: 100%; border-radius: 10px; }
+        .rsi-text { font-size: 12px; font-weight: bold; }
+        
+        .rekom { padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; display: inline-block;}
+        .rekom.beli { background: #dbeafe; color: #1e40af; } .rekom.jual { background: #fee2e2; color: #991b1b; } .rekom.tahan { background: #fef3c7; color: #92400e; } .rekom.wait { background: #f3f4f6; color: #374151; }
+
+        /* CSS EFEK PULSE UNTUK BADGE ANOMALI */
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(228,30,63,0.7); } 70% { box-shadow: 0 0 0 6px rgba(228,30,63,0); } 100% { box-shadow: 0 0 0 0 rgba(228,30,63,0); } }
+        .spike-badge { background: var(--red); color: white; padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; animation: pulse-red 1.5s infinite; margin-top: 4px; display: inline-block; cursor: pointer; transition: 0.2s;}
+        .spike-badge:hover { transform: scale(1.05); }
+
+        .right-sidebar { width: 300px; background-color: var(--card-bg); padding: 20px; overflow-y: auto; border-left: 1px solid #e5e7eb;}
+        .section-title { font-size: 15px; font-weight: bold; margin-bottom: 15px;}
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f0;}
+        .ticker-name { font-weight: 600; font-size: 14px;}
+        .ticker-price { font-size: 14px; font-weight: bold; text-align: right;}
+        .naik { color: var(--green); } .turun { color: var(--red); }
+        .news-item { padding: 12px 0; border-bottom: 1px solid #f0f0f0;}
+        .news-title { font-size: 13px; font-weight: 600; color: var(--text-main); text-decoration: none; display: block; margin-bottom: 5px; line-height: 1.4;}
+        .news-title:hover { color: var(--accent); }
+        .news-time { font-size: 11px; color: var(--text-muted);}
+    </style>
+</head>
+<body>
+
+    <div id="modalInfo" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; justify-content:center; align-items:center;">
+        <div style="background:white; padding:30px; border-radius:12px; max-width:400px; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+            <div style="font-size:50px; color:#e41e3f; margin-bottom:15px;"><i class="fas fa-fire"></i></div>
+            <h3 style="margin-top:0; color:#1c1e21; font-size: 20px;">Jejak Bandar Terdeteksi!</h3>
+            <p id="teksModal" style="font-size:15px; color:#65676b; line-height:1.6; margin-bottom: 25px;"></p>
+            <button onclick="document.getElementById('modalInfo').style.display='none'" style="width: 100%; padding:12px; background:#1877f2; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold; font-size:15px; transition:0.2s;">Saya Mengerti</button>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="brand"><i class="fas fa-chart-pie"></i> DINAMO Pro</div>
+        <a href="/" class="menu-item "><i class="fas fa-th-large"></i> Dashboard</a>
+        
+        <!-- INI DIA TOMBOL BARUNYA -->
+        <a href="/portofolio" class="menu-item"><i class="fas fa-wallet"></i> Portofolio</a>
+        
+        <a href="/favorit" class="menu-item active"><i class="fas fa-star"></i> Watchlist</a>
+        <a href="/screener" class="menu-item"><i class="fas fa-filter"></i> Screener</a>
+        <div style="margin-top: auto; padding: 20px; font-size: 11px; color: rgba(255,255,255,0.4);">Sistem Analisa Terpadu BEI</div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-header">
+            <div>
+                <a href="/" style="text-decoration: none; color: var(--text-muted); font-weight: 600; font-size: 14px;">← Kembali ke Dashboard</a>
+                <div style="font-size: 12px; color: #1877f2; font-weight: 700; background: #eef2ff; padding: 6px 12px; border-radius: 20px; display: inline-block;">
+                    <i class="fas fa-sync-alt"></i> Update: {{ waktu_update }}
+                </div>                
+                <h2 style="margin-top: 5px;">⭐ Watchlist Saham Favorit</h2>
+            </div>
+        </div>
+
+        <div class="kamus-box">
+            <strong>Kamus Indikator (Panduan Pemula):</strong><br>
+            📈 <b>SMA 20:</b> Harga Rata-rata 1 Bulan. Jika harga saat ini <b>di atas</b> SMA 20, berarti Tren Sedang Naik.<br>
+            📊 <b>MACD:</b> Radar Pembalikan Arah. Jika angka MACD <b style="color:var(--green)">Positif (Golden Cross)</b> = Sinyal awal harga akan Naik.<br>
+            🛣️ <b>Bollinger Bands (BB):</b> Batas Karet Gelang. Jika harga jatuh mendekati/menyentuh <b>BB Bawah</b> = Sangat murah/Rawan mantul naik.<br>
+            🌡️ <b>RSI 14:</b> Pengukur Kepanasan. <b>Di bawah 30 = Oversold (Kemurahan)</b>. <b>Di atas 70 = Overbought (Kepanasan)</b>.<br>
+            <hr style="border: none; border-top: 1px dashed #c7d2fe; margin: 10px 0;">
+            <span style="color: #4338ca; font-weight: 600;">⏱️ INFO TIMEFRAME: Analisis tabel di bawah ini menggunakan data 1 Hari (Mode Swing/Menengah). Untuk mode Scalping (1m, 5m), silakan klik nama emiten.</span>
+        </div>
+
+        <div class="card">
+            {% if stocks|length == 0 %}
+                <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+                    <i class="fas fa-folder-open" style="font-size: 48px; color: #cbd5e1; margin-bottom: 15px;"></i>
+                    <h3>Watchlist Anda masih kosong</h3>
+                    <p>Silakan cari saham di Dashboard dan klik "⭐ Jadikan Favorit".</p>
+                    <a href="/" style="display: inline-block; margin-top: 15px; padding: 10px 20px; background: var(--accent); color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">Cari Saham Sekarang</a>
+                </div>
+            {% else %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Emiten</th>
+                        <th>Tren (7 Hari)</th>
+                        <th>Harga & Perubahan</th>
+                        <th>Lonjakan Vol</th> <th>Indikator Utama</th>
+                        <th>Analisa Robot</th>
+                        <th style="text-align: center;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stock in stocks %}
+                    <tr>
+                        <td>
+                            <a href="/saham/{{ stock.kode }}" class="link-saham">{{ stock.kode }}</a>
+                            <span class="vol-text">Vol: {{ "{:,}".format(stock.volume).replace(',', '.') }}</span>
+                        </td>
+                        <td style="width: 120px;">
+                            <span class="sparkline" data-peity='{ "fill": "rgba(24, 119, 242, 0.1)", "stroke": "#1877f2", "width": 100, "height": 30 }'>
+                                {{ stock.sparkline | join(',') }}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="font-weight: bold; font-size: 15px;">Rp {{ "{:,}".format(stock.harga).replace(',', '.') }}</div>
+                            <div class="{% if stock.perubahan > 0 %}naik{% elif stock.perubahan < 0 %}turun{% endif %}" style="font-weight: 600; font-size: 13px;">
+                                {% if stock.perubahan > 0 %}▲ +{% elif stock.perubahan < 0 %}▼ {% endif %}{{ stock.perubahan }}%
+                            </div>
+                        </td>
+                        
+                        <td>
+                            <div style="font-size: 14px; font-weight: bold; color: {% if stock.vol_spike_pct >= 200 %}var(--red){% else %}var(--text-main){% endif %};">
+                                {{ stock.vol_spike_pct }}%
+                            </div>
+                            {% if stock.vol_spike_pct >= 200 %}
+                            <div class="spike-badge" onclick="infoAnomali('{{ stock.kode }}', {{ stock.vol_spike_pct }})" title="Klik untuk info">
+                                <i class="fas fa-fire"></i> ANOMALI
+                            </div>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 2px;">
+                                SMA 20: <strong style="color: var(--text-main);">Rp {{ "{:,}".format(stock.sma20).replace(',', '.') }}</strong>
+                            </div>
+                            <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 6px;">
+                                MACD: <strong style="color: {% if stock.macd > 0 %}var(--green){% else %}var(--red){% endif %};">{{ stock.macd }}</strong> | BB Bawah: <strong>Rp {{ "{:,}".format(stock.bb_bawah).replace(',', '.') }}</strong>
+                            </div>
+                            <div class="rsi-text">RSI: {{ stock.rsi }}</div>
+                            <div class="rsi-container">
+                                <div class="rsi-bar" style="width: {{ stock.rsi }}%; background-color: {% if stock.rsi < 30 %}#31a24c{% elif stock.rsi > 70 %}#e41e3f{% else %}#1877f2{% endif %};"></div>
+                            </div>
+                            <div style="font-size: 10px; color: #999; margin-top: 2px;">
+                                {% if stock.rsi < 30 %}Oversold{% elif stock.rsi > 70 %}Overbought{% else %}Netral{% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            {% set kelas = 'tahan' %}
+                            {% if 'Beli' in stock.rekomendasi or 'Strong' in stock.rekomendasi %} {% set kelas = 'beli' %}
+                            {% elif 'Jual' in stock.rekomendasi %} {% set kelas = 'jual' %}
+                            {% elif 'Wait' in stock.rekomendasi %} {% set kelas = 'wait' %}
+                            {% endif %}
+                            <span class="rekom {{ kelas }}">{{ stock.rekomendasi }}</span>
+                        </td>
+                        <td style="text-align: center;">
+                            <a href="/hapus_favorit/{{ stock.kode }}" style="color: #e41e3f; font-size: 18px;" title="Hapus dari Favorit">
+                                <i class="fas fa-trash-alt"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="right-sidebar">
+        <div class="section-title">🌍 Harga Komoditas</div>
+        <div style="margin-bottom: 30px;">
+            {% for kom in komoditas %}
+            <div class="list-item">
+                <div class="ticker-name">{{ kom.nama }}</div>
+                <div class="ticker-price {% if kom.perubahan > 0 %}naik{% else %}turun{% endif %}">${{ kom.harga }} <br><span style="font-size: 12px; font-weight: normal;">{% if kom.perubahan > 0 %}+{% endif %}{{ kom.perubahan }}%</span></div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="section-title">📰 Market News</div>
+        <div>
+            {% for b in berita %}
+            <div class="news-item"><a href="{{ b.link }}" target="_blank" class="news-title">{{ b.judul }}</a><div class="news-time">{{ b.waktu }}</div></div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        $(function() { $(".sparkline").peity("line"); });
+
+        // FUNGSI UNTUK MEMUNCULKAN POP-UP ANOMALI
+        function infoAnomali(kode, pct) {
+            let teks = "Saham <b>" + kode + "</b> mengalami lonjakan transaksi sebesar <b>" + pct + "%</b> dari rata-rata biasanya.<br><br>Lonjakan volume ekstrim ini adalah indikasi kuat bahwa <i>Big Fund</i> (Institusi/Bandar) sedang melakukan akumulasi atau distribusi secara masif. Perhatikan arah MACD untuk konfirmasi dorongan harga!";
+            document.getElementById('teksModal').innerHTML = teks;
+            document.getElementById('modalInfo').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

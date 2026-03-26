@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DINAMO Pro - Dashboard Analisis Saham</title>
+    <!-- Auto-refresh halaman setiap 3 menit (60 detik) -->
+    <meta http-equiv="refresh" content="60">
+    <script src="https://unpkg.com/lightweight-charts@3.8.0/dist/lightweight-charts.standalone.production.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/peity@3.3.0/jquery.peity.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #f0f2f5; --sidebar-color: #3b5998; --card-bg: #ffffff; 
+            --text-main: #1c1e21; --text-muted: #65676b; --accent: #1877f2; 
+            --green: #31a24c; --red: #e41e3f; --orange: #f59e0b;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); margin: 0; display: flex; height: 100vh; overflow: hidden; color: var(--text-main);}
+        
+        /* Sidebar */
+        .sidebar { width: 220px; background-color: var(--sidebar-color); color: white; display: flex; flex-direction: column; padding: 20px 0; z-index: 10;}
+        .brand { font-size: 24px; font-weight: 800; padding: 0 20px 30px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 10px;}
+        .menu-item { padding: 15px 25px; color: rgba(255,255,255,0.7); text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 15px; transition: 0.3s;}
+        .menu-item:hover, .menu-item.active { background-color: rgba(255,255,255,0.1); color: white; border-left: 4px solid white;}
+        
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; scroll-behavior: smooth;}
+
+        /* TOP BAR (Pencarian & Lonceng) */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+
+        /* Widget Waktu Baru */
+        .market-status-bar {
+            background: white; border-radius: 12px; padding: 15px 25px; margin-bottom: 25px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 1px solid #e5e7eb;
+        }
+        .market-info { display: flex; align-items: center; gap: 20px; }
+        .time-box { text-align: left; border-right: 2px solid #f0f2f5; padding-right: 20px; }
+        .time-box span { display: block; font-size: 11px; color: var(--text-muted); font-weight: bold; text-transform: uppercase; }
+        .time-box strong { font-size: 20px; color: var(--sidebar-color); }
+        
+        .status-badge { padding: 6px 15px; border-radius: 20px; font-weight: bold; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+        .status-open { background: #dcfce7; color: var(--green); }
+        .status-break { background: #ffedd5; color: var(--orange); }
+        .status-closed { background: #fee2e2; color: var(--red); }
+        .countdown-text { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+
+        /* Search */
+        .search-container { position: relative; width: 400px;}
+        .search-box { background: white; border-radius: 25px; padding: 12px 20px; display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e5e7eb;}
+        .search-box input { border: none; outline: none; width: 100%; font-size: 15px;}
+        .autocomplete-suggestions { position: absolute; top: 100%; left: 0; right: 0; background: white; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); max-height: 300px; overflow-y: auto; z-index: 999; display: none; margin-top: 8px; border: 1px solid #e5e7eb;}
+        .suggestion-item { padding: 12px 20px; cursor: pointer; font-size: 14px; border-bottom: 1px solid #f0f2f5;}
+        .suggestion-item:hover { background-color: #f0f2f5; color: var(--accent); font-weight: bold;}
+
+        /* IHSG CHART RAKSASA */
+        .ihsg-card { background: white; border-radius: 16px; padding: 25px; margin-bottom: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e5e7eb;}
+        .ihsg-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px;}
+        .ihsg-header h3 { margin: 0 0 5px 0; font-size: 14px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;}
+        .ihsg-val { font-size: 38px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 15px;}
+        .ihsg-val span { font-size: 18px; padding: 4px 10px; border-radius: 8px; font-weight: bold;}
+        .bg-naik { background: #dcfce7; color: var(--green); } .bg-turun { background: #fee2e2; color: var(--red); }
+        #ihsg-chart { width: 100%; height: 300px; border-radius: 8px; overflow: hidden; background: #fafafa;}
+
+        /* Peta Sektor */
+        .sector-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; margin-bottom: 40px;}
+        .sector-card { background: white; padding: 20px; border-radius: 12px; text-decoration: none; color: inherit; transition: 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; display: flex; flex-direction: column; justify-content: space-between; height: 110px;}
+        .sector-card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 8px 20px rgba(0,0,0,0.1);}
+        .sector-header { display: flex; justify-content: space-between; align-items: flex-start;}
+        .sector-card h4 { margin: 0; color: var(--text-main); font-size: 14px; font-weight: 700;}
+        .sector-pct { font-size: 16px; font-weight: bold;}
+        .sparkline-container { width: 100%; height: 30px; margin-top: 10px;}
+
+        /* WIDGET KEUNGGULAN */
+        .features-section { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px; margin-bottom: 40px; }
+        .feature-card { background: linear-gradient(to bottom right, #ffffff, #f8fafc); border-radius: 16px; padding: 25px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02);}
+        .feature-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 24px; margin-bottom: 15px;}
+        .bg-blue { background: #dbeafe; color: #1d4ed8; }
+        .bg-red { background: #fee2e2; color: #be123c; }
+        .bg-green { background: #dcfce7; color: #15803d; }
+        .feature-card h4 { margin: 0 0 10px 0; font-size: 16px; color: #0f172a;}
+        .feature-card p { margin: 0; font-size: 13px; color: #64748b; line-height: 1.6;}
+
+        /* Sidebar Kanan */
+        .right-sidebar { width: 300px; background-color: var(--card-bg); padding: 20px; overflow-y: auto; border-left: 1px solid #e5e7eb; z-index: 5; flex-shrink: 0;}
+        .section-title { font-size: 15px; font-weight: bold; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;}
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f0;}
+        .ticker-name { font-weight: 600; font-size: 14px;}
+        .ticker-price { font-size: 14px; font-weight: bold; text-align: right;}
+        .naik { color: var(--green); } .turun { color: var(--red); }
+        .news-item { padding: 12px 0; border-bottom: 1px solid #f0f0f0;}
+        .news-title { font-size: 13px; font-weight: 600; color: var(--text-main); text-decoration: none; display: block; margin-bottom: 5px; line-height: 1.4;}
+        .news-title:hover { color: var(--accent); }
+        .news-time { font-size: 11px; color: var(--text-muted);}
+    
+        /* CSS UNTUK NOTIFIKASI */
+        .notif-container { position: relative; display: inline-block; margin-right: 20px;}
+        .notif-btn { background: white; border: 1px solid #e5e7eb; padding: 12px 15px; border-radius: 20px; cursor: pointer; font-size: 18px; color: #65676b; transition: 0.2s; display: flex; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.02);}
+        .notif-btn:hover { background: #f8f9fa; color: #1c1e21;}
+        .notif-badge { position: absolute; top: -5px; right: -5px; background: var(--red); color: white; font-size: 10px; font-weight: bold; padding: 4px 6px; border-radius: 50%; border: 2px solid white; animation: pulse-red 2s infinite;}
+        .notif-dropdown { position: absolute; top: 120%; right: 0; width: 350px; background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 1px solid #e5e7eb; display: none; z-index: 1000; overflow: hidden;}
+        .notif-header { padding: 15px 20px; border-bottom: 1px solid #f0f2f5; font-weight: bold; font-size: 14px; display: flex; justify-content: space-between; align-items: center; background: #f8fafc;}
+        .notif-body { max-height: 350px; overflow-y: auto;}
+        .notif-item { padding: 15px 20px; border-bottom: 1px solid #f0f2f5; display: flex; gap: 15px; text-decoration: none; transition: 0.2s; cursor: pointer;}
+        .notif-item:hover { background-color: #f8fafc;}
+        .notif-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px; flex-shrink: 0;}
+        .notif-text h4 { margin: 0 0 5px 0; font-size: 13px; color: #1c1e21;}
+        .notif-text p { margin: 0; font-size: 12px; color: #65676b; line-height: 1.4;}
+
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(228,30,63,0.7); } 70% { box-shadow: 0 0 0 6px rgba(228,30,63,0); } 100% { box-shadow: 0 0 0 0 rgba(228,30,63,0); } }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand"><i class="fas fa-chart-pie"></i> DINAMO Pro</div>
+        <a href="/" class="menu-item active"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="/portofolio" class="menu-item"><i class="fas fa-wallet"></i> Portofolio</a>
+        <a href="/favorit" class="menu-item"><i class="fas fa-star"></i> Watchlist</a>
+        <a href="/screener" class="menu-item"><i class="fas fa-filter"></i> Screener</a>
+        <div style="margin-top: auto; padding: 20px; font-size: 11px; color: rgba(255,255,255,0.4);">Sistem Analisa Terpadu BEI</div>
+    </div>
+
+    <div class="main-content">
+        
+        <!-- TOP BAR (PENCARIAN & NOTIFIKASI) -->
+        <div class="top-bar">
+            <!-- SEARCH BOX -->
+            <div class="search-container">
+                <div class="search-box">
+                    <i class="fas fa-search" style="color: #999;"></i>
+                    <input type="text" id="inputGlobal" placeholder="Cari emiten (BUMI, BBCA, GOTO)..." onkeypress="tekanEnter(event)" autocomplete="off">
+                </div>
+                <div id="suggestionBox" class="autocomplete-suggestions"></div>
+            </div>
+
+            <!-- TOMBOL LONCENG NOTIFIKASI -->
+            <div class="notif-container">
+                <div class="notif-btn" onclick="toggleNotif()">
+                    <i class="fas fa-bell"></i>
+                    <!-- Munculkan badge titik merah HANYA jika ada notifikasi -->
+                    {% if notif and notif|length > 0 %}
+                    <span class="notif-badge">{{ notif|length }}</span>
+                    {% endif %}
+                </div>
+                
+                <!-- ISI DROPDOWN NOTIFIKASI -->
+                <div class="notif-dropdown" id="notifPanel">
+                    <div class="notif-header">
+                        <span><i class="fas fa-bolt" style="color:#f59e0b;"></i> Radar Portofolio & Watchlist</span>
+                        <span style="font-size: 11px; color: #94a3b8;">{% if notif %}{{ notif|length }}{% else %}0{% endif %} Alert Baru</span>
+                    </div>
+                    <div class="notif-body">
+                        {% if notif and notif|length > 0 %}
+                            {% for n in notif %}
+                            <div class="notif-item" onclick="window.location.href='/saham/{{ n.judul.split()[-1] }}'">
+                                <div class="notif-icon" style="background: {{ n.bg }}; color: {{ n.warna }};">
+                                    <i class="fas {{ n.ikon }}"></i>
+                                </div>
+                                <div class="notif-text">
+                                    <h4>{{ n.judul }}</h4>
+                                    <p>{{ n.pesan }}</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div style="padding: 30px 20px; text-align: center; color: #94a3b8; font-size: 13px;">
+                                <i class="fas fa-mug-hot" style="font-size: 24px; margin-bottom: 10px; display: block; color: #cbd5e1;"></i>
+                                Saat ini pasar sedang tenang.<br>Tidak ada alert untuk Portofolio atau Watchlist Anda.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MARKET STATUS BAR -->
+        <div class="market-status-bar">
+            <div class="market-info">
+                <div class="time-box">
+                    <span>Waktu Jakarta (WIB)</span>
+                    <strong id="jamLive">00:00:00</strong>
+                </div>
+                <div id="marketBadge" class="status-badge status-closed">
+                    <i class="fas fa-circle"></i> <span id="marketText">Pasar Tutup</span>
+                </div>
+            </div>
+            <div class="countdown-text">
+                <i class="fas fa-hourglass-half"></i> <span id="countdownLabel">Buka dalam:</span> <strong id="countdownTimer">00:00:00</strong>
+            </div>
+        </div>
+
+        <!-- GRAFIK RAKSASA IHSG -->
+        <div class="ihsg-card">
+            <div class="ihsg-header">
+                <div>
+                    <h3>Indeks Harga Saham Gabungan (IHSG)</h3>
+                    <div class="ihsg-val">
+                        {{ "{:,.2f}".format(ihsg.harga).replace(',', 'X').replace('.', ',').replace('X', '.') }}
+                        <span class="{% if ihsg.perubahan > 0 %}bg-naik{% else %}bg-turun{% endif %}">
+                            {% if ihsg.perubahan > 0 %}▲ +{% else %}▼ {% endif %}{{ ihsg.perubahan }}%
+                        </span>
+                    </div>
+                </div>
+                <div style="font-size: 12px; color: #94a3b8; font-weight: 600;"><i class="fas fa-satellite-dish"></i> Live Data via Yahoo Finance</div>
+            </div>
+            <div id="ihsg-chart"></div>
+        </div>
+
+        <h3 style="margin-bottom: 20px; font-size: 20px; color: #0f172a;">Peta Sektor Unggulan</h3>
+        <div class="sector-grid">
+            {% for nama, info in data_sektor.items() %}
+            <a href="/sektor/{{ nama }}" class="sector-card">
+                <div class="sector-header">
+                    <h4>{{ nama }}</h4>
+                    <div class="sector-pct {% if info.rata_perubahan > 0 %}naik{% elif info.rata_perubahan < 0 %}turun{% endif %}">
+                        {% if info.rata_perubahan > 0 %}+{% endif %}{{ info.rata_perubahan }}%
+                    </div>
+                </div>
+                <!-- SPARKLINE SEKTOR BARU -->
+                <div class="sparkline-container">
+                    <span class="sparkline-sektor" data-peity='{ "fill": "rgba(24, 119, 242, 0.05)", "stroke": "{% if info.rata_perubahan > 0 %}#31a24c{% else %}#e41e3f{% endif %}", "width": "100%", "height": "30" }'>
+                        {{ info.sparkline_sektor | join(',') }}
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- WIDGET KEUNGGULAN APLIKASI -->
+        <h3 style="margin-bottom: 10px; font-size: 20px; color: #0f172a;">Sistem Analisis Terpadu</h3>
+        <p style="color: var(--text-muted); font-size: 14px; margin-top: 0; margin-bottom: 20px;">Mengapa DINAMO Pro berbeda dari platform trading biasa?</p>
+        <div class="features-section">
+            <div class="feature-card">
+                <div class="feature-icon bg-blue"><i class="fas fa-microchip"></i></div>
+                <h4>Technical AI & Makro</h4>
+                <p>Algoritma kami otomatis membedah trend (SMA20), momentum (RSI), & siklus (MACD) sembari memantau efek Harga Komoditas Global.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon bg-red"><i class="fas fa-fire"></i></div>
+                <h4>Detektor Jejak Bandar</h4>
+                <p>Fitur Volume Anomaly memonitor lonjakan volume hingga &gt;200% untuk mendeteksi pergerakan uang raksasa (Smart Money/Bandar).</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon bg-green"><i class="fas fa-shield-alt"></i></div>
+                <h4>Robo Money Management</h4>
+                <p>Berhenti berjudi! Kalkulator otomatis kami menghitung porsi lot paling aman agar psikologis Anda terjaga saat terkena Stop Loss.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR KANAN -->
+    <div class="right-sidebar">
+        <div class="section-title"><i class="fas fa-globe"></i> Komoditas Global</div>
+        <div style="margin-bottom: 30px;">
+            {% for kom in komoditas %}
+            <div class="list-item">
+                <div class="ticker-name">{{ kom.nama }}</div>
+                <div class="ticker-price {% if kom.perubahan > 0 %}naik{% else %}turun{% endif %}">
+                    ${{ kom.harga }}<br><span style="font-size: 11px; font-weight: normal;">{% if kom.perubahan > 0 %}+{% endif %}{{ kom.perubahan }}%</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="section-title"><i class="fas fa-newspaper"></i> Market News</div>
+        <div>
+            {% for b in berita %}
+            <div class="news-item">
+                <a href="{{ b.link }}" target="_blank" class="news-title">{{ b.judul }}</a>
+                <div class="news-time">{{ b.waktu }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        // SCRIPT BUKA-TUTUP NOTIFIKASI
+        function toggleNotif() {
+            const panel = document.getElementById('notifPanel');
+            panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+        }
+        
+        // Menutup dropdown notifikasi jika klik di luar area Lonceng
+        document.addEventListener('click', function(e) {
+            const container = document.querySelector('.notif-container');
+            if (container && !container.contains(e.target)) {
+                document.getElementById('notifPanel').style.display = 'none';
+            }
+        });
+
+        // INISIALISASI SPARKLINE SEKTOR (DENGAN AUTO-ZOOM)
+        $(function() {
+            $(".sparkline-sektor").each(function() {
+                let textData = $(this).text().trim();
+                let dataArr = textData.split(',').map(parseFloat);
+
+                // Cari nilai tertinggi dan terendah dari data
+                let minVal = Math.min(...dataArr);
+                let maxVal = Math.max(...dataArr);
+
+                // Berikan jarak (padding) agar grafik tidak menabrak atap/lantai kotak
+                let padding = (maxVal - minVal) * 0.1; 
+                if (padding === 0) padding = 1;
+
+                $(this).peity("line", {
+                    min: minVal - padding,
+                    max: maxVal + padding
+                });
+            });
+        });
+
+        // INISIALISASI CHART RAKSASA IHSG TRADINGVIEW
+        const ohlcDataRaw = {{ ihsg.ohlc | tojson }};
+        const formattedData = ohlcDataRaw.filter(d => { return d.open !== null && d.close !== null && !isNaN(d.open) && !isNaN(d.close); }).map(d => ({ time: d.time, open: parseFloat(d.open), high: parseFloat(d.high), low: parseFloat(d.low), close: parseFloat(d.close) }));
+        
+        const chartContainer = document.getElementById('ihsg-chart');
+        const chartOptions = { 
+            width: chartContainer.clientWidth, 
+            height: 300, 
+            layout: { textColor: '#65676b', background: { type: 'solid', color: 'transparent' } }, 
+            grid: { vertLines: { color: 'rgba(0,0,0,0.03)' }, horzLines: { color: 'rgba(0,0,0,0.03)' } }, 
+            timeScale: { borderColor: '#e5e7eb' }, rightPriceScale: { borderColor: '#e5e7eb' }, 
+        };
+        const chart = LightweightCharts.createChart(chartContainer, chartOptions);
+        
+        // Buat Area Chart (Bukan Candle) agar lebih elegan untuk Dashboard
+        const areaSeries = chart.addAreaSeries({
+            lineColor: '#1877f2', topColor: 'rgba(24, 119, 242, 0.4)',
+            bottomColor: 'rgba(24, 119, 242, 0.0)', lineWidth: 3,
+        });
+
+        const areaData = formattedData.map(d => ({ time: d.time, value: d.close }));
+        areaSeries.setData(areaData);
+        chart.timeScale().fitContent();
+
+        window.addEventListener('resize', () => { chart.applyOptions({ width: chartContainer.clientWidth }); });
+
+        // LOGIKA JAM LIVE & MARKET STATUS BEI (Tetap Sama)
+        function updateClock() {
+            const now = new Date();
+            const wibTime = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Jakarta"}));
+            
+            const hours = String(wibTime.getHours()).padStart(2, '0');
+            const minutes = String(wibTime.getMinutes()).padStart(2, '0');
+            const seconds = String(wibTime.getSeconds()).padStart(2, '0');
+            const day = wibTime.getDay(); 
+
+            document.getElementById('jamLive').innerText = `${hours}:${minutes}:${seconds}`;
+
+            const badge = document.getElementById('marketBadge');
+            const mText = document.getElementById('marketText');
+            const cLabel = document.getElementById('countdownLabel');
+            const cTimer = document.getElementById('countdownTimer');
+
+            const curMin = wibTime.getHours() * 60 + wibTime.getMinutes();
+            
+            let status = "CLOSED";
+            let targetMin = 0;
+
+            if (day >= 1 && day <= 5) { 
+                if (curMin < 9 * 60) {
+                    status = "CLOSED"; cLabel.innerText = "Buka dalam:"; targetMin = 9 * 60;
+                } else if (curMin >= 9 * 60 && curMin < 12 * 60) {
+                    status = "OPEN"; cLabel.innerText = "Istirahat dalam:"; targetMin = 12 * 60;
+                } else if (curMin >= 12 * 60 && curMin < 13.5 * 60) {
+                    status = "BREAK"; cLabel.innerText = "Sesi 2 dalam:"; targetMin = 13.5 * 60;
+                } else if (curMin >= 13.5 * 60 && curMin < 16 * 60) {
+                    status = "OPEN"; cLabel.innerText = "Tutup dalam:"; targetMin = 16 * 60;
+                } else {
+                    status = "CLOSED"; cLabel.innerText = "Buka Esok hari:"; targetMin = (24 + 9) * 60;
+                }
+            } else {
+                status = "CLOSED"; cLabel.innerText = "Buka Senin:"; targetMin = (day === 0 ? 9*60 : (24+9)*60);
+            }
+
+            badge.className = "status-badge " + (status === "OPEN" ? "status-open" : status === "BREAK" ? "status-break" : "status-closed");
+            mText.innerText = status === "OPEN" ? "Pasar Buka" : status === "BREAK" ? "Pasar Istirahat" : "Pasar Tutup";
+
+            let diffSec = (targetMin * 60) - (wibTime.getHours() * 3600 + wibTime.getMinutes() * 60 + wibTime.getSeconds());
+            if (diffSec < 0) diffSec = 0;
+            
+            const h = Math.floor(diffSec / 3600);
+            const m = Math.floor((diffSec % 3600) / 60);
+            const s = diffSec % 60;
+            cTimer.innerText = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        }
+
+        setInterval(updateClock, 1000); updateClock();
+
+        // SCRIPT AUTOCOMPLETE SEARCH
+        const daftarSaham = ["BBCA", "BBRI", "BMRI", "BBNI", "ARTO", "BRIS", "BBTN", "BDMN", "BNGA", "PNBN", "NISP", "ADRO", "PTBA", "ITMG", "PGAS", "MEDC", "AKRA", "BUMI", "HRUM", "ENRG", "INDY", "DOID", "ELSA", "BREN", "CUAN", "PGEO", "UNVR", "ICBP", "INDF", "MYOR", "AMRT", "MAPI", "CPIN", "CMRY", "GGRM", "HMSP", "MIDI", "ACES", "ERAA", "MAPA", "JPFA", "CLEO", "GOTO", "EMTK", "BUKA", "WIFI", "WIRG", "BELI", "MLPT", "TLKM", "JSMR", "EXCL", "ISAT", "WIKA", "PTPP", "ADHI", "MTEL", "TOWR", "TBIG", "META", "CMNP", "ASII", "UNTR", "AUTO", "SMSM", "HEXA", "IMAS", "BMTR", "MARK", "ARNA", "BSDE", "CTRA", "SMRA", "PWON", "ASRI", "LPKR", "SSIA", "KIJA", "DILD", "KLBF", "MIKA", "HEAL", "SIDO", "SILO", "PRDA", "TSPC", "PEHA", "BRPT", "TPIA", "INKP", "TKIM", "ANTM", "INCO", "MDKA", "BRMS", "AMMN", "MBMA", "NCKL", "SMGR", "INTP", "ESSA", "AVIA", "AALI", "GOLD", "OIL", "GAS", "COPPER", "WHEAT", "USDIDR", "US10Y"];
+        const inputElemen = document.getElementById('inputGlobal');
+        const suggestionBox = document.getElementById('suggestionBox');
+        inputElemen.addEventListener('input', function() { const ketikanUser = this.value.toUpperCase(); suggestionBox.innerHTML = ''; if (!ketikanUser) { suggestionBox.style.display = 'none'; return; } const hasilFilter = daftarSaham.filter(saham => saham.toUpperCase().includes(ketikanUser)); if (hasilFilter.length > 0) { suggestionBox.style.display = 'block'; hasilFilter.forEach(saham => { const divItem = document.createElement('div'); divItem.className = 'suggestion-item'; const regex = new RegExp(`(${ketikanUser})`, "gi"); divItem.innerHTML = saham.replace(regex, "<strong>$1</strong>"); divItem.onclick = function() { window.location.href = '/saham/' + saham; }; suggestionBox.appendChild(divItem); }); } else { suggestionBox.style.display = 'none'; } }); document.addEventListener('click', function(e) { if (e.target.id !== 'inputGlobal') suggestionBox.style.display = 'none'; }); function tekanEnter(e) { if(e.key === 'Enter') { let kode = inputElemen.value.trim(); if(kode !== "") window.location.href = '/saham/' + kode; } }
+    </script>
+</body>
+</html>
