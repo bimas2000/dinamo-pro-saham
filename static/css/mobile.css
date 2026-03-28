@@ -1,0 +1,259 @@
+/**
+ * DINAMO Pro — Mobile Overrides
+ * Requires: design-tokens.css, components.css
+ * Applied globally via base template.
+ *
+ * Version: 1.0.0 | Week 1 Sprint 1
+ *
+ * NOTE: Current templates use display:flex with overflow:hidden on body,
+ * which means they are NOT responsive by default. These mobile overrides
+ * are the first step toward making the app usable on mobile devices.
+ */
+
+/* =============================================
+   TABLET BREAKPOINT (≤1024px)
+   ============================================= */
+@media (max-width: 1024px) {
+  /* Narrow the right sidebar */
+  .right-sidebar { width: 240px; }
+
+  /* Reduce main content padding */
+  .main-content { padding: 20px; }
+
+  /* Feature section — 2 columns instead of 3 */
+  .features-section { grid-template-columns: repeat(2, 1fr); }
+
+  /* Summary grid — still 3 but compressed */
+  .summary-grid { gap: 15px; }
+}
+
+/* =============================================
+   MOBILE BREAKPOINT (≤768px)
+   ============================================= */
+@media (max-width: 768px) {
+
+  /* --- LAYOUT RESETS --- */
+  body {
+    display: block !important;
+    height: auto !important;
+    overflow: auto !important;
+  }
+
+  /* Hide desktop sidebar — bottom nav takes over */
+  .sidebar {
+    display: none !important;
+  }
+
+  /* Hide right sidebar on mobile — too narrow */
+  .right-sidebar {
+    display: none !important;
+  }
+
+  /* Main content full width */
+  .main-content {
+    padding: 16px;
+    overflow-y: visible;
+    /* Reserve space for bottom nav */
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  /* --- TYPOGRAPHY SCALING --- */
+  .price-display       { font-size: var(--font-size-4xl); }   /* 24px down from 32px */
+  .price-display-lg    { font-size: var(--font-size-price); } /* 32px down from 38px */
+  h1                   { font-size: var(--font-size-price); } /* 32px */
+  h2                   { font-size: var(--font-size-3xl); }   /* 20px down from 26px */
+  .brand               { font-size: var(--font-size-3xl); }
+
+  /* --- CARD PADDING REDUCTION --- */
+  .card, .chart-card, .ihsg-card  { padding: 16px; }
+  .sum-card                       { padding: 14px; }
+  .analysis-card                  { padding: 14px; }
+  .feature-card                   { padding: 16px; }
+  .right-sidebar                  { padding: 16px; }
+  .mini-card                      { padding: 12px; }
+
+  /* --- GRID COLLAPSE --- */
+  .summary-grid     { grid-template-columns: 1fr !important; gap: 12px; }
+  .features-section { grid-template-columns: 1fr !important; gap: 12px; }
+  .analysis-grid    { grid-template-columns: 1fr !important; }
+  .detail-content   { grid-template-columns: 1fr !important; padding: 12px; }
+  .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr !important; }
+
+  /* --- SECTOR CARDS HORIZONTAL SCROLL --- */
+  .sector-grid {
+    display: flex !important;
+    overflow-x: auto;
+    gap: 12px;
+    padding-bottom: 12px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .sector-grid::-webkit-scrollbar { display: none; }
+  .sector-card {
+    min-width: 160px;
+    flex-shrink: 0;
+    height: auto !important;
+  }
+
+  /* --- TABLE — HORIZONTAL SCROLL --- */
+  .card table, table {
+    min-width: 600px;
+  }
+
+  .card {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Prevent table cells from wrapping on narrow screens */
+  th, td {
+    white-space: nowrap;
+  }
+
+  /* --- TOP BAR / HEADER ADJUSTMENTS --- */
+  .top-bar, .top-header {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  .search-container { width: 100% !important; }
+  .search-box       { width: 100%; box-sizing: border-box; }
+
+  /* --- IHSG CHART --- */
+  #ihsg-chart { height: var(--chart-height-mobile) !important; }
+
+  /* --- CHART CARD & TOOLBAR --- */
+  .chart-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .toolbar-group {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  #tvchart { height: var(--chart-height-mobile) !important; }
+
+  /* --- TOUCH TARGETS — minimum 44x44px --- */
+  .btn-filter, .btn-tool, .btn-submit,
+  .menu-item, .bottom-nav-item, .empty-state-action,
+  button, select, a.btn {
+    min-height: 44px;
+  }
+
+  /* --- IHSG HEADER --- */
+  .ihsg-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .ihsg-val { font-size: var(--font-size-price); gap: 10px; } /* 32px on mobile */
+
+  /* --- MARKET STATUS BAR --- */
+  .market-status-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+
+  /* --- FORM LAYOUT (portofolio add form) --- */
+  .form-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* --- FILTER CONTAINER (screener) --- */
+  .filter-container {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .btn-filter {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  /* --- NOTIFICATION DROPDOWN --- */
+  .notif-dropdown { width: calc(100vw - 32px); right: -16px; }
+
+  /* --- NOTIFICATION ITEMS --- */
+  .notif-item { padding: 12px 16px; gap: 10px; }
+
+  /* --- HEADER CONTENT IN DETAIL PAGE --- */
+  .header-content {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* --- REKOM BOX --- */
+  .rekom-box { max-width: 100%; }
+
+  /* --- PLAN ITEMS --- */
+  .plan-item { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
+
+/* =============================================
+   EXTRA SMALL SCREENS (≤480px)
+   ============================================= */
+@media (max-width: 480px) {
+  /* Extra tight padding */
+  .main-content { padding: 12px; }
+
+  /* Even smaller price */
+  .price-display    { font-size: var(--font-size-3xl); }  /* 20px */
+  .price-display-lg { font-size: var(--font-size-4xl); }  /* 24px */
+  h1                { font-size: var(--font-size-4xl); }
+  h2                { font-size: var(--font-size-2xl); }
+
+  /* Compact summary cards */
+  .sum-val   { font-size: var(--font-size-3xl); }
+
+  /* Single column filter buttons — wrap naturally */
+  .filter-container { flex-direction: column; }
+  .btn-filter { width: 100%; justify-content: center; }
+
+  /* Reduce modal padding */
+  #modalInfo > div { padding: 20px !important; margin: 16px !important; }
+
+  /* Tighten table */
+  th, td { padding: 10px 8px; }
+}
+
+/* =============================================
+   PRINT MEDIA
+   ============================================= */
+@media print {
+  .sidebar,
+  .right-sidebar,
+  .bottom-nav,
+  .notif-container,
+  .filter-container,
+  .btn-fav,
+  .btn-tool,
+  .chart-toolbar,
+  .market-status-bar {
+    display: none !important;
+  }
+
+  body {
+    display: block !important;
+    background: white !important;
+  }
+
+  .main-content {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .card, .analysis-card, .sum-card {
+    box-shadow: none !important;
+    border: 1px solid #ddd !important;
+    break-inside: avoid;
+  }
+}

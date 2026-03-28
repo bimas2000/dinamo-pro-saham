@@ -1,3 +1,4 @@
+{% set current_page = 'portfolio' %}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,6 +8,9 @@
     <meta http-equiv="refresh" content="60">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/design-tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <style>
         :root { --bg-color: #f0f2f5; --sidebar-color: #3b5998; --card-bg: #ffffff; --text-main: #1c1e21; --text-muted: #65676b; --accent: #1877f2; --green: #31a24c; --red: #e41e3f; }
@@ -88,6 +92,7 @@
 
         <div class="form-card">
             <form action="/tambah_porto" method="POST" class="form-row" onsubmit="return confirm('⚠️ KONFIRMASI SISTEM\n\nApakah Anda yakin ingin memasukkan data Portofolio ini?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="jenis_transaksi" value="BELI">
                 <div class="form-group">
                     <label>Kode Saham</label>
@@ -292,6 +297,7 @@
         </div>
 
         <form id="formQuickBuy" action="/tambah_porto" method="POST" style="display: none;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="kode" id="qb_kode">
             <input type="hidden" name="avg_price" id="qb_harga">
             <input type="hidden" name="lot" id="qb_lot">
@@ -436,5 +442,42 @@
         }); 
         document.addEventListener('click', function(e) { if (e.target.id !== 'inputKodePorto') suggestBox.style.display = 'none'; });
     </script>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
+      <ul class="bottom-nav-items">
+        <li>
+          <a href="/" class="bottom-nav-item {% if current_page == 'dashboard' %}active{% endif %}">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="/screener" class="bottom-nav-item {% if current_page == 'screener' %}active{% endif %}">
+            <span class="nav-icon">🔍</span>
+            <span class="nav-label">Screener</span>
+          </a>
+        </li>
+        <li>
+          <a href="/portofolio" class="bottom-nav-item {% if current_page == 'portfolio' %}active{% endif %}">
+            <span class="nav-icon">💼</span>
+            <span class="nav-label">Portfolio</span>
+          </a>
+        </li>
+        <li>
+          <a href="/favorit" class="bottom-nav-item {% if current_page == 'favorit' %}active{% endif %}">
+            <span class="nav-icon">⭐</span>
+            <span class="nav-label">Favorit</span>
+          </a>
+        </li>
+        <li>
+          <a href="/sektor/Keuangan" class="bottom-nav-item {% if current_page == 'sektor' %}active{% endif %}">
+            <span class="nav-icon">🏭</span>
+            <span class="nav-label">Sektor</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <script src="{{ url_for('static', filename='js/formatter.js') }}"></script>
 </body>
 </html>

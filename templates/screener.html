@@ -1,3 +1,4 @@
+{% set current_page = 'screener' %}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -10,9 +11,12 @@
     
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/design-tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/peity@3.3.0/jquery.peity.min.js"></script>
-    
+
     <style>
         :root { --bg-color: #f0f2f5; --sidebar-color: #3b5998; --card-bg: #ffffff; --text-main: #1c1e21; --text-muted: #65676b; --accent: #1877f2; --green: #31a24c; --red: #e41e3f; }
         body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); margin: 0; display: flex; height: 100vh; overflow: hidden; color: var(--text-main);}
@@ -210,5 +214,42 @@
             document.getElementById('modalInfo').style.display = 'flex';
         }
     </script>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
+      <ul class="bottom-nav-items">
+        <li>
+          <a href="/" class="bottom-nav-item {% if current_page == 'dashboard' %}active{% endif %}">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="/screener" class="bottom-nav-item {% if current_page == 'screener' %}active{% endif %}">
+            <span class="nav-icon">🔍</span>
+            <span class="nav-label">Screener</span>
+          </a>
+        </li>
+        <li>
+          <a href="/portofolio" class="bottom-nav-item {% if current_page == 'portfolio' %}active{% endif %}">
+            <span class="nav-icon">💼</span>
+            <span class="nav-label">Portfolio</span>
+          </a>
+        </li>
+        <li>
+          <a href="/favorit" class="bottom-nav-item {% if current_page == 'favorit' %}active{% endif %}">
+            <span class="nav-icon">⭐</span>
+            <span class="nav-label">Favorit</span>
+          </a>
+        </li>
+        <li>
+          <a href="/sektor/Keuangan" class="bottom-nav-item {% if current_page == 'sektor' %}active{% endif %}">
+            <span class="nav-icon">🏭</span>
+            <span class="nav-label">Sektor</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <script src="{{ url_for('static', filename='js/formatter.js') }}"></script>
 </body>
 </html>
