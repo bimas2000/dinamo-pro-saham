@@ -323,3 +323,17 @@ def get_backtesting(kode: str):
     except Exception as e:
         logger.error("get_backtesting error for %s: %s", kode, e, exc_info=True)
         return api_error("Gagal menjalankan backtesting", 500)
+
+
+@api_bp.route('/cache/stats', methods=['GET'])
+def cache_stats():
+    """Debug endpoint — cache hit/miss stats. Disabled in production."""
+    import os
+    if os.getenv('FLASK_DEBUG', 'false').lower() != 'true':
+        return api_error('Not available in production', 403)
+    from cache import cache
+    stats = {
+        'keys': list(cache._store.keys()) if hasattr(cache, '_store') else [],
+        'count': len(cache._store) if hasattr(cache, '_store') else 0,
+    }
+    return api_success(stats)

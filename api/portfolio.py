@@ -6,9 +6,12 @@ POST   /api/portfolio                    — Add or update position (buy/sell)
 DELETE /api/portfolio/<kode>             — Remove position entirely
 GET    /api/portfolio/history            — Transaction history
 GET    /api/portfolio/summary            — Total P/L summary
+GET    /api/portfolio/analytics          — Portfolio-level analytics
+GET    /api/portfolio/heatmap            — P&L heatmap data for treemap visualization
 """
 import logging
 from flask import request
+from flask_login import login_required
 from . import api_bp
 from .validators import (
     validate_ticker, validate_price, validate_lot,
@@ -303,3 +306,134 @@ def remove_from_watchlist(kode: str):
     from db import db
     db.remove_favorit(ticker + '.JK')
     return api_success({'ticker': ticker}, message=f"{ticker} dihapus dari watchlist")
+
+
+@api_bp.route('/portfolio/analytics', methods=['GET'])
+@login_required
+def portfolio_analytics():
+    """
+    Returns portfolio-level analytics:
+    - Allocation % per stock
+    - Best/worst performer
+    - Portfolio health score
+    - Sector concentration
+    """
+    try:
+        from db import db
+        from app import proses_saham_tunggal, get_cached_data
+        from indicators import hitung_skor_saham, label_skor
+
+        porto_rows = db.get_portofolio()
+        if not porto_rows:
+            return api_success({'stocks': [], 'summary': {}, 'health_score': 0})
+
+        stocks = []
+        total_valuasi = 0
+
+        for row in porto_rows:
+            ticker, avg_price, lot = row
+            hasil = proses_saham_tunggal(ticker)
+            if not hasil:
+                continue
+            valuasi = hasil['harga'] * lot * 100
+            pl_rp = (hasil['harga'] - avg_price) * lot * 100
+            pl_pct = ((hasil['harga'] - avg_price) / avg_price * 100) if avg_price > 0 else 0
+            skor = hitung_skor_saham(hasil)
+            skor_label = label_skor(skor)
+            total_valuasi += valuasi
+            stocks.append({
+                'kode': ticker.replace('.JK', ''),
+                'ticker': ticker,
+                'avg_price': avg_price,
+                'lot': lot,
+                'harga': hasil['harga'],
+                'valuasi': valuasi,
+                'pl_rp': round(pl_rp, 0),
+                'pl_pct': round(pl_pct, 2),
+                'skor': skor,
+                'skor_label': skor_label,
+                'rekomendasi': hasil['rekomendasi'],
+            })
+
+        # Compute allocation %
+        for s in stocks:
+            s['alokasi_pct'] = round((s['valuasi'] / total_valuasi * 100), 1) if total_valuasi > 0 else 0
+
+        # Sort by valuasi desc
+        stocks.sort(key=lambda x: x['valuasi'], reverse=True)
+
+        # Portfolio health score = weighted average of stock scores by valuasi
+        health_score = 0
+        if total_valuasi > 0:
+            health_score = int(sum(s['skor'] * s['valuasi'] for s in stocks) / total_valuasi)
+
+        # Best and worst performers
+        sorted_by_pl = sorted(stocks, key=lambda x: x['pl_pct'])
+        worst = sorted_by_pl[0] if sorted_by_pl else None
+        best = sorted_by_pl[-1] if sorted_by_pl else None
+
+        summary = {
+            'total_valuasi': round(total_valuasi, 0),
+            'total_modal': round(sum(s['avg_price'] * s['lot'] * 100 for s in stocks), 0),
+            'health_score': health_score,
+            'health_label': label_skor(health_score),
+            'best_performer': {'kode': best['kode'], 'pl_pct': best['pl_pct']} if best else None,
+            'worst_performer': {'kode': worst['kode'], 'pl_pct': worst['pl_pct']} if worst else None,
+            'jumlah_emiten': len(stocks),
+        }
+
+        return api_success({'stocks': stocks, 'summary': summary, 'health_score': health_score})
+    except Exception as e:
+        logger.error("portfolio_analytics error: %s", e, exc_info=True)
+        return api_error("Gagal mengambil analytics portfolio", 500)
+
+
+@api_bp.route('/portfolio/heatmap', methods=['GET'])
+@login_required
+def portfolio_heatmap():
+    """
+    Returns heatmap data: each stock with size (valuasi) and color (pl_pct).
+    Used for treemap visualization on frontend.
+    """
+    try:
+        from db import db
+        from app import proses_saham_tunggal
+
+        porto_rows = db.get_portofolio()
+        heatmap = []
+
+        for row in porto_rows:
+            ticker, avg_price, lot = row
+            hasil = proses_saham_tunggal(ticker)
+            if not hasil:
+                continue
+            valuasi = hasil['harga'] * lot * 100
+            pl_pct = ((hasil['harga'] - avg_price) / avg_price * 100) if avg_price > 0 else 0
+
+            # Color: green gradient for profit, red for loss
+            if pl_pct >= 5:
+                color = '#16a34a'
+            elif pl_pct >= 2:
+                color = '#22c55e'
+            elif pl_pct >= 0:
+                color = '#86efac'
+            elif pl_pct >= -2:
+                color = '#fca5a5'
+            elif pl_pct >= -5:
+                color = '#ef4444'
+            else:
+                color = '#991b1b'
+
+            heatmap.append({
+                'kode': ticker.replace('.JK', ''),
+                'valuasi': round(valuasi, 0),
+                'pl_pct': round(pl_pct, 2),
+                'color': color,
+                'label': f"{ticker.replace('.JK','')} {pl_pct:+.1f}%"
+            })
+
+        heatmap.sort(key=lambda x: x['valuasi'], reverse=True)
+        return api_success({'heatmap': heatmap})
+    except Exception as e:
+        logger.error("portfolio_heatmap error: %s", e, exc_info=True)
+        return api_error("Gagal mengambil data heatmap portfolio", 500)

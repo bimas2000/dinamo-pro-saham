@@ -39,6 +39,24 @@ class InProcessCache:
         with self._lock:
             return [k for k in self._store if k.startswith(prefix)]
 
+    def get_or_set(self, key: str, fetch_fn, ttl_seconds: int = 300):
+        """Get from cache or call fetch_fn() and cache the result."""
+        val = self.get(key)
+        if val is not None:
+            return val
+        val = fetch_fn()
+        if val is not None:
+            self.set(key, val, ttl_seconds)
+        return val
+
+    def invalidate_pattern(self, prefix: str):
+        """Remove all cache keys starting with prefix."""
+        with self._lock:
+            keys_to_del = [k for k in self._store if k.startswith(prefix)]
+            for k in keys_to_del:
+                del self._store[k]
+        return len(keys_to_del)
+
 
 def _build_cache():
     redis_url = os.getenv('REDIS_URL')

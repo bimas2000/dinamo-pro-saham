@@ -63,6 +63,12 @@ def login():
         return redirect(url_for('index'))
 
     if request.method == 'POST':
+        from utils.rate_limiter import is_rate_limited_strict, get_client_key
+        client_key = get_client_key(request)
+        if is_rate_limited_strict(f'login:{client_key}', max_requests=5, window_seconds=300):
+            flash('Terlalu banyak percobaan login. Coba lagi dalam 5 menit.', 'danger')
+            return render_template('auth/login.html')
+
         username = request.form.get('username', '').strip()
         password = request.form.get('password', '')
 

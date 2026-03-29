@@ -36,3 +36,10 @@ def get_client_key(request) -> str:
     if ip and ',' in ip:
         ip = ip.split(',')[0].strip()
     return ip or 'unknown'
+
+
+def is_rate_limited_strict(key: str, max_requests: int = 5, window_seconds: int = 300) -> bool:
+    """Stricter rate limit for sensitive endpoints (login, register).
+    Default: 5 attempts per 5 minutes per IP.
+    """
+    return is_rate_limited(key + ':strict', max_requests, window_seconds)

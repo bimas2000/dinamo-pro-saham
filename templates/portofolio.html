@@ -67,6 +67,34 @@
     </div>
 
     <div class="main-content">
+
+        <!-- ── Portfolio Hero Summary ─────────────────────── -->
+        <div style="background: linear-gradient(135deg, #1877f2 0%, #3b5998 100%); border-radius: 16px; padding: 25px 30px; margin-bottom: 28px; color: white; box-shadow: 0 8px 24px rgba(24,119,242,0.25);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px;">
+            <div>
+              <p style="margin:0 0 4px; font-size:12px; opacity:0.75; font-weight:600; text-transform:uppercase; letter-spacing:1px;">Total Portofolio</p>
+              <div style="font-size:36px; font-weight:800; letter-spacing:-1px;">Rp {{ "{:,}".format(total_valuasi|int).replace(',', '.') }}</div>
+              {% set pl_total = total_valuasi - total_modal %}
+              {% set pl_pct = ((pl_total / total_modal) * 100) if total_modal > 0 else 0 %}
+              <div style="margin-top:8px; font-size:16px; font-weight:700; {% if pl_total >= 0 %}color:#86efac;{% else %}color:#fca5a5;{% endif %}">
+                {% if pl_total >= 0 %}▲{% else %}▼{% endif %}
+                Rp {{ "{:,}".format(pl_total|int|abs).replace(',', '.') }}
+                ({{ "%.1f"|format(pl_pct|abs) }}%)
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; text-align:center;">
+              <div style="background:rgba(255,255,255,0.12); border-radius:10px; padding:12px 16px;">
+                <div style="font-size:11px; opacity:0.7; font-weight:600; margin-bottom:4px;">MODAL</div>
+                <div style="font-weight:800; font-size:16px;">Rp {{ "{:,}".format(total_modal|int).replace(',', '.') }}</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.12); border-radius:10px; padding:12px 16px;">
+                <div style="font-size:11px; opacity:0.7; font-weight:600; margin-bottom:4px;">EMITEN</div>
+                <div style="font-weight:800; font-size:16px;">{{ porto|length }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="top-header">
             <h2><i class="fas fa-wallet" style="color: var(--accent); margin-right: 10px;"></i>Portofolio Pribadi</h2>
             <div style="font-size: 12px; color: #1877f2; font-weight: 700; background: #eef2ff; padding: 8px 15px; border-radius: 20px; border: 1px solid #c7d2fe;">
@@ -133,8 +161,12 @@
                         <td data-sort="{{ p.modal }}"><div style="font-weight: bold; font-size: 14px;">Rp {{ "{:,}".format(p.modal|int).replace(',', '.') }}</div><div style="font-size: 11px; color: var(--text-muted);">Avg: {{ p.avg_price|int }} ({{ p.lot }} Lot)</div></td>
                         <td data-sort="{{ p.valuasi }}"><div style="font-weight: bold; font-size: 14px; color: #1e3a8a;">Rp {{ "{:,}".format(p.valuasi|int).replace(',', '.') }}</div><div style="font-size: 11px; color: var(--text-muted);">Harga: {{ p.current_price|int }}</div></td>
                         <td data-sort="{{ p.pl_rp }}">
-                            <div class="{% if p.pl_rp > 0 %}naik{% elif p.pl_rp < 0 %}turun{% endif %}" style="font-weight: 800; font-size: 14px;">{% if p.pl_rp > 0 %}▲ +{% elif p.pl_rp < 0 %}▼ {% endif %}Rp {{ "{:,}".format(p.pl_rp|abs|int).replace(',', '.') }}</div>
-                            <div class="{% if p.pl_rp > 0 %}naik{% elif p.pl_rp < 0 %}turun{% endif %}" style="font-size: 12px; font-weight: bold;">({{ p.pl_pct|round(2) }}%)</div>
+                            <div style="font-size:20px; font-weight:800; color:{% if p.pl_rp >= 0 %}#22c55e{% else %}#ef4444{% endif %};">
+                              {% if p.pl_rp >= 0 %}+{% endif %}Rp {{ "{:,}".format(p.pl_rp|int).replace(',', '.') }}
+                            </div>
+                            <div style="font-size:12px; font-weight:600; color:{% if p.pl_pct >= 0 %}#16a34a{% else %}#dc2626{% endif %};">
+                              ({% if p.pl_pct >= 0 %}+{% endif %}{{ "%.1f"|format(p.pl_pct) }}%)
+                            </div>
                         </td>
                         <td data-sort="{{ p.support }}"><div style="font-size: 13px; font-weight: 600;">Rp {{ "{:,}".format(p.support|int).replace(',', '.') }}</div></td>
                         <td data-sort="{{ p.tindakan }}"><span class="tindakan-badge" style="background: {% if 'Cuan' in p.tindakan %}#dcfce7{% elif 'Wait' in p.tindakan %}#fef3c7{% else %}#fee2e2{% endif %}; color: {% if 'Cuan' in p.tindakan %}#15803d{% elif 'Wait' in p.tindakan %}#92400e{% else %}#b91c1c{% endif %};">{{ p.tindakan }}</span></td>
@@ -258,6 +290,33 @@
 
                                 </div>
                             </div>
+
+                            <!-- ── P&L Progress Bar ───────────────────── -->
+                            {% set bar_pct = [[(p.pl_pct + 20), 0]|max, 100]|min %}
+                            <div style="padding: 0 25px 16px;">
+                              <div style="display:flex; justify-content:space-between; font-size:10px; color:#94a3b8; margin-bottom:3px;">
+                                <span>SL</span><span>Entry</span><span>TP</span>
+                              </div>
+                              <div style="background:#f1f5f9; border-radius:4px; height:6px; position:relative; overflow:hidden;">
+                                <!-- SL zone: 0-25% -->
+                                <div style="position:absolute; left:0; width:25%; height:100%; background:rgba(239,68,68,0.15);"></div>
+                                <!-- TP zone: 75-100% -->
+                                <div style="position:absolute; right:0; width:25%; height:100%; background:rgba(34,197,94,0.15);"></div>
+                                <!-- Current position marker -->
+                                <div style="position:absolute; left:{{ bar_pct }}%; transform:translateX(-50%); width:3px; height:100%; background:{% if p.pl_pct >= 0 %}#22c55e{% else %}#ef4444{% endif %}; border-radius:2px;"></div>
+                              </div>
+                            </div>
+
+                            <!-- ── Quick-Action Buttons ───────────────── -->
+                            <div style="display:flex; gap:8px; margin:0 25px 20px; padding-top:10px; border-top:1px solid #f1f5f9;" data-porto-kode="{{ p.kode }}" data-porto-valuasi="{{ p.valuasi }}" data-porto-pl="{{ p.pl_pct }}">
+                              <a href="/saham/{{ p.kode }}" style="flex:1; text-align:center; background:#f0f9ff; color:#1877f2; padding:7px; border-radius:6px; font-size:11px; font-weight:700; text-decoration:none;">
+                                <i class="fas fa-chart-line"></i> Analisa
+                              </a>
+                              <a href="/simulator?kode={{ p.kode }}&keterangan_screener={{ p.rekomendasi|urlencode }}" style="flex:1; text-align:center; background:#f5f3ff; color:#7c3aed; padding:7px; border-radius:6px; font-size:11px; font-weight:700; text-decoration:none;">
+                                <i class="fas fa-flask"></i> Lab
+                              </a>
+                            </div>
+
                         </td>
                     </tr>
                     {% endfor %}
@@ -283,11 +342,11 @@
                         <td style="padding-left: 25px; color: var(--text-muted); font-size: 13px;">{{ r[4] }}</td>
                         <td><strong style="font-size: 15px;">{{ r[0].replace('.JK', '') }}</strong></td>
                         <td>
-                            {% if r[1] == 'BELI' %}
-                            <span style="background: #dcfce7; color: #15803d; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 11px;"><i class="fas fa-shopping-cart"></i> BELI</span>
-                            {% else %}
-                            <span style="background: #fef3c7; color: #b45309; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 11px;"><i class="fas fa-cash-register"></i> JUAL</span>
-                            {% endif %}
+                            <span style="padding:3px 8px; border-radius:12px; font-size:10px; font-weight:800;
+                              {% if r[1] == 'BELI' %}background:#dcfce7; color:#166534;{% else %}background:#fef2f2; color:#991b1b;{% endif %}">
+                              {% if r[1] == 'BELI' %}<i class="fas fa-arrow-down"></i>{% else %}<i class="fas fa-arrow-up"></i>{% endif %}
+                              {{ r[1] }}
+                            </span>
                         </td>
                         <td><strong style="font-size: 14px;">Rp {{ "{:,}".format(r[2]|int).replace(',', '.') }}</strong></td>
                         <td><strong>{{ r[3] }}</strong> Lot</td>
@@ -481,5 +540,6 @@
       </ul>
     </nav>
     <script src="{{ url_for('static', filename='js/formatter.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/portfolio-chart.js') }}"></script>
 </body>
 </html>

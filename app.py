@@ -65,6 +65,10 @@ init_api(app)
 from scheduler import init_scheduler
 init_scheduler(cache, db)
 
+# Security headers on every response
+from utils.security_headers import init_security
+init_security(app)
+
 
 @app.context_processor
 def inject_user():
@@ -90,6 +94,7 @@ def ambil_berita_emiten(kode):
     return fetch_news_emiten(kode, max_items=5)
 
 
+# Cache TTL: commodities = 300s, macro = 3600s. Use cache.invalidate_pattern('komoditas') to force refresh.
 def ambil_data_komoditas():
     """Fetch commodity data, merging commodities + FRED macro sources."""
     # Check cache first
