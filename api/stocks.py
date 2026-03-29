@@ -97,6 +97,10 @@ def get_stock_detail(kode: str):
         if not result:
             return api_error(f"Data untuk {ticker} tidak tersedia", 404)
 
+        from indicators import hitung_skor_saham, label_skor
+        result['skor'] = hitung_skor_saham(result)
+        result['skor_label'] = label_skor(result['skor'])
+
         return api_success(result)
     except Exception as e:
         logger.error("get_stock_detail error for %s: %s", kode, e, exc_info=True)

@@ -222,6 +222,24 @@
                 </div>
             </div>
 
+            <div class="bb-legend" style="margin-bottom: 8px;">
+              <div class="bb-legend-item">
+                <span class="bb-legend-dot" style="background: rgba(59,130,246,0.8);"></span>
+                <span>BB Atas (Resisten)</span>
+              </div>
+              <div class="bb-legend-item">
+                <span class="bb-legend-dot" style="background: #9ca3af;"></span>
+                <span>BB Middle (SMA20)</span>
+              </div>
+              <div class="bb-legend-item">
+                <span class="bb-legend-dot" style="background: rgba(16,185,129,0.8);"></span>
+                <span>BB Bawah (Support)</span>
+              </div>
+              <div class="bb-legend-item">
+                <span class="bb-legend-dot" style="background: rgba(245,158,11,0.5); height:8px;"></span>
+                <span>Volume</span>
+              </div>
+            </div>
             <div id="tvchart"></div>
             <div id="macd-chart" style="width:100%;margin-top:4px;"></div>
 
@@ -510,25 +528,25 @@
 
         // Bollinger Bands overlay
         const bbUpperSeries = chart.addLineSeries({
-          color: 'rgba(59, 130, 246, 0.7)',
+          color: 'rgba(59, 130, 246, 0.8)',
           lineWidth: 1,
-          lineStyle: 2, // dashed
+          lineStyle: LightweightCharts.LineStyle.Dashed,
           priceLineVisible: false,
           lastValueVisible: false,
           title: 'BB Upper',
         });
         const bbLowerSeries = chart.addLineSeries({
-          color: 'rgba(59, 130, 246, 0.7)',
+          color: 'rgba(16, 185, 129, 0.8)',
           lineWidth: 1,
-          lineStyle: 2,
+          lineStyle: LightweightCharts.LineStyle.Dashed,
           priceLineVisible: false,
           lastValueVisible: false,
           title: 'BB Lower',
         });
         const bbMiddleSeries = chart.addLineSeries({
-          color: 'rgba(59, 130, 246, 0.35)',
+          color: 'rgba(156, 163, 175, 0.9)',
           lineWidth: 1,
-          lineStyle: 3, // dotted
+          lineStyle: LightweightCharts.LineStyle.Dotted,
           priceLineVisible: false,
           lastValueVisible: false,
           title: 'BB Mid (SMA20)',
@@ -557,6 +575,12 @@
           bbLowerSeries.setData(bbLowerData);
           bbMiddleSeries.setData(bbMiddleData);
         }
+
+        // Add shaded area between BB bands using a custom area series trick
+        // Set priceLineVisible: false on all BB series
+        bbUpperSeries.applyOptions({ priceLineVisible: false, lastValueVisible: false });
+        bbMiddleSeries.applyOptions({ priceLineVisible: false, lastValueVisible: false });
+        bbLowerSeries.applyOptions({ priceLineVisible: false, lastValueVisible: false });
 
         // Set volume data with color based on candle direction
         const volumeData = globalData.map(d => ({

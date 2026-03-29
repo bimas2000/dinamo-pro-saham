@@ -119,6 +119,17 @@ const DINAMOPoller = {
     // Priority 1 — support breaks (danger)
     // Check from portfolio positions (would need separate endpoint — skip for now)
 
+    // Update score badges if present
+    const signals = [...(d.buy_signals || []), ...(d.vol_anomalies || [])];
+    if (signals && signals.length > 0) {
+        signals.forEach(s => {
+            const scoreEl = document.querySelector(`[data-score="${s.kode}"]`);
+            if (scoreEl && s.skor !== undefined) {
+                scoreEl.textContent = s.skor;
+            }
+        });
+    }
+
     // Priority 2 — buy signals
     d.buy_signals?.slice(0, 3).forEach(s => {
       items.push(`

@@ -1191,3 +1191,83 @@
   align-items: center;
   gap: var(--space-2);
 }
+
+/* ── Score Engine Components (Week 3) ─────────────────────── */
+.score-widget {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.score-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    flex-shrink: 0;
+    border: 2px solid currentColor;
+}
+.score-bar-wrap {
+    flex: 1;
+}
+.score-bar-track {
+    background: var(--color-border, #e2e8f0);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+}
+.score-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.score-label-text {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 3px;
+}
+.score-badge {
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Score colors */
+.score-sangat-kuat { color: #10b981; background: #dcfce7; }
+.score-kuat        { color: #22c55e; background: #f0fdf4; }
+.score-netral      { color: #f59e0b; background: #fef3c7; }
+.score-lemah       { color: #ef4444; background: #fef2f2; }
+.score-sangat-lemah{ color: #991b1b; background: #fef2f2; }
+
+/* ── BB Chart Overlay Polish ───────────────────────────────── */
+.bb-legend {
+    display: flex;
+    gap: 16px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.9);
+    border-radius: 6px;
+    border: 1px solid var(--color-border, #e2e8f0);
+    flex-wrap: wrap;
+}
+.bb-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.bb-legend-dot {
+    width: 10px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+}

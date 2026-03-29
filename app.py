@@ -247,6 +247,7 @@ def proses_saham_tunggal(ticker):
             'rsi': ind['rsi'],
             'macd': round(ind['macd_now'], 2),
             'bb_bawah': int(ind['bb_bawah']),
+            'bb_atas': int(ind['bb_atas']),
             'volume': int(volume),
             'vol_spike_pct': vol_spike_pct,
             'sparkline': hist['Close'].tail(10).tolist(),
@@ -803,6 +804,13 @@ def simulator():
     hasil_simulasi = None
     input_user = {}
     keterangan_screener = ""
+
+    # If called via GET with kode param (from Screener deeplink), pre-fill the kode
+    get_kode = request.args.get('kode', '').upper().strip()
+    get_keterangan = request.args.get('keterangan_screener', '')
+    if get_kode and request.method == 'GET':
+        input_user = {'kode': get_kode}
+        keterangan_screener = get_keterangan
 
     if request.method == 'POST':
         kode_input = request.form.get('kode', '').upper().strip()

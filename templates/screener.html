@@ -125,6 +125,7 @@
                             <th>Lonjakan Vol</th>
                             <th>Indikator Utama</th>
                             <th>Analisa Robot</th>
+                            <th>Skor AI</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -175,6 +176,25 @@
                                 {% elif 'Wait' in stock.rekomendasi %} {% set kelas = 'wait' %}
                                 {% endif %}
                                 <span class="rekom {{ kelas }}">{{ stock.rekomendasi }}</span>
+                                <a href="/simulator?kode={{ stock.kode }}&keterangan_screener={{ stock.rekomendasi|urlencode }}"
+                                   class="btn-lab"
+                                   title="Uji di Lab Trading"
+                                   style="font-size:10px; background:#eef2ff; color:#4f46e5; padding:3px 8px; border-radius:4px; text-decoration:none; font-weight:700; white-space:nowrap; display:inline-block; margin-top:5px;">
+                                   <i class="fas fa-flask"></i> Lab
+                                </a>
+                            </td>
+                            <td>
+                              {% if stock.skor is defined %}
+                              <div class="score-widget" style="min-width:80px;">
+                                <div class="score-circle" style="color:{{ stock.skor_label.color }}; border-color:{{ stock.skor_label.color }}; font-size:13px; width:36px; height:36px;">{{ stock.skor }}</div>
+                                <div class="score-bar-wrap">
+                                  <div class="score-bar-track"><div class="score-bar-fill" style="width:{{ stock.skor }}%; background:{{ stock.skor_label.color }};"></div></div>
+                                  <div class="score-label-text" style="color:{{ stock.skor_label.color }};">{{ stock.skor_label.label }}</div>
+                                </div>
+                              </div>
+                              {% else %}
+                              <span style="color:#94a3b8; font-size:12px;">–</span>
+                              {% endif %}
                             </td>
                         </tr>
                         {% endfor %}

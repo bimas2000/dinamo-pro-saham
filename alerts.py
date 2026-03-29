@@ -8,6 +8,13 @@ from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
+# Alert severity order for sorting
+ALERT_PRIORITY = {
+    'danger': 0,
+    'warning': 1,
+    'success': 2,
+    'info': 3
+}
 
 ALERT_TYPES = {
     'VOLUME_ANOMALI':  'Volume anomali terdeteksi (>{threshold}% dari rata-rata)',
@@ -134,3 +141,33 @@ def scan_portfolio_alerts(positions: list, data_sektor: dict) -> list:
                 alerts.extend(triggered)
 
     return alerts
+
+
+def deduplicate_alerts(alerts):
+    """Remove duplicate alerts keeping highest priority per ticker+type."""
+    seen = {}
+    for alert in alerts:
+        key = f"{alert.get('ticker','')}-{alert.get('type','')}"
+        if key not in seen:
+            seen[key] = alert
+        else:
+            # Keep the higher priority (lower number = higher priority)
+            existing_prio = ALERT_PRIORITY.get(seen[key].get('level','info'), 3)
+            new_prio = ALERT_PRIORITY.get(alert.get('level','info'), 3)
+            if new_prio < existing_prio:
+                seen[key] = alert
+    return sorted(seen.values(), key=lambda x: ALERT_PRIORITY.get(x.get('level','info'), 3))
+
+
+def format_alert_for_api(alert):
+    """Standardize alert dict for API responses."""
+    return {
+        'ticker': alert.get('ticker', ''),
+        'kode': alert.get('ticker', '').replace('.JK', ''),
+        'level': alert.get('level', 'info'),
+        'type': alert.get('type', 'general'),
+        'message': alert.get('message', ''),
+        'harga': alert.get('harga', 0),
+        'rsi': alert.get('rsi', 0),
+        'lab_link': f"/simulator?kode={alert.get('ticker','').replace('.JK','')}"
+    }

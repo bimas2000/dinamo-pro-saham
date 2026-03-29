@@ -1,2 +1,14 @@
 __pycache__/
 *.pyc
+
+# Production
+.env.production.local
+*.env.local
+dinamo_data/
+
+# Docker
+.dockerignore
+
+# Logs
+*.log
+gunicorn_error.log

@@ -36,6 +36,8 @@ def get_screener():
         from app import get_cached_data
         data_sektor, _, _, _ = get_cached_data()
 
+        from indicators import hitung_skor_saham, label_skor
+
         all_stocks = []
         for sektor, info in data_sektor.items():
             if sektor_filter and sektor != sektor_filter:
@@ -43,6 +45,8 @@ def get_screener():
             for saham in info.get('daftar_saham', []):
                 saham_copy = dict(saham)
                 saham_copy['sektor'] = sektor
+                saham_copy['skor'] = hitung_skor_saham(saham_copy)
+                saham_copy['skor_label'] = label_skor(saham_copy['skor'])
                 all_stocks.append(saham_copy)
 
         sort_config = {
@@ -88,22 +92,28 @@ def get_signals():
                 kode = saham.get('kode', '')
 
                 if 'Beli' in rekomendasi:
-                    buy_signals.append({
+                    item = {
                         'kode': kode,
                         'sektor': sektor,
                         'rekomendasi': rekomendasi,
                         'harga': saham.get('harga'),
                         'rsi': saham.get('rsi')
-                    })
+                    }
+                    item['lab_link'] = f"/simulator?kode={item.get('kode', '')}"
+                    item['keterangan_screener'] = item.get('rekomendasi', '')
+                    buy_signals.append(item)
 
                 if 'Jual' in rekomendasi:
-                    sell_signals.append({
+                    item = {
                         'kode': kode,
                         'sektor': sektor,
                         'rekomendasi': rekomendasi,
                         'harga': saham.get('harga'),
                         'rsi': saham.get('rsi')
-                    })
+                    }
+                    item['lab_link'] = f"/simulator?kode={item.get('kode', '')}"
+                    item['keterangan_screener'] = item.get('rekomendasi', '')
+                    sell_signals.append(item)
 
                 vol_spike = saham.get('vol_spike_pct', 0) or 0
                 if vol_spike >= 200:
