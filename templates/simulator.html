@@ -1,0 +1,443 @@
+{% set current_page = 'lab' %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Trading - DINAMO Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/design-tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}">
+    <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+
+    <style>
+        :root { --bg-color: #f0f2f5; --sidebar-color: #3b5998; --card-bg: #ffffff; --text-main: #1c1e21; --text-muted: #65676b; --accent: #1877f2; --green: #31a24c; --red: #e41e3f; --orange: #f59e0b; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); margin: 0; display: flex; height: 100vh; overflow: hidden; color: var(--text-main);}
+        .sidebar { width: 220px; background-color: var(--sidebar-color); color: white; display: flex; flex-direction: column; padding: 20px 0; flex-shrink: 0;}
+        .brand { font-size: 24px; font-weight: 800; padding: 0 20px 30px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 10px;}
+        .menu-item { padding: 15px 25px; color: rgba(255,255,255,0.7); text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 15px; transition: 0.3s;}
+        .menu-item:hover, .menu-item.active { background-color: rgba(255,255,255,0.1); color: white; border-left: 4px solid white;}
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;}
+
+        .grid-container { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; margin-bottom: 20px;}
+        .card h3 { margin-top: 0; margin-bottom: 20px; font-size: 18px; color: #1e293b; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; display: flex; align-items: center; gap: 10px;}
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 12px; font-weight: bold; color: #475569; margin-bottom: 5px;}
+        .form-control { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-family: inherit; font-weight: 600;}
+        .btn-submit { background: #4f46e5; color: white; border: none; padding: 12px; width: 100%; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 14px;}
+        .btn-submit:hover { background: #4338ca; }
+
+        .verdict-item { padding: 15px; border-radius: 8px; margin-bottom: 10px; font-size: 13px; display: flex; gap: 15px; align-items: flex-start; line-height: 1.6;}
+        .verdict-aman { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+        .verdict-bahaya { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+        .verdict-peringatan { background: #fef3c7; border: 1px solid #fde68a; color: #92400e; }
+        .verdict-icon { font-size: 20px; margin-top: 2px;}
+
+        .stat-box { background: #f8fafc; padding: 12px; border-radius: 8px; text-align: center; border: 1px solid #e2e8f0; }
+        .stat-title { font-size: 10px; color: #64748b; font-weight: bold; text-transform: uppercase; margin-bottom: 5px;}
+        .stat-val { font-size: 20px; font-weight: 800; color: #0f172a;}
+
+        .autocomplete-suggestions { position: absolute; background: white; border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); max-height: 200px; overflow-y: auto; z-index: 999; display: none; margin-top: 5px; border: 1px solid #cbd5e1; width: 90%; }
+        .suggestion-item { padding: 10px 15px; cursor: pointer; font-size: 14px; border-bottom: 1px solid #f0f2f5; font-weight: bold; transition: 0.2s;}
+        .suggestion-item:hover { background-color: #f1f5f9; color: var(--accent); }
+
+        #dataSahamTerkini { display: none; }
+        .naik { color: var(--green); } .turun { color: var(--red); }
+        .indicator-label { color: var(--text-muted); font-weight: normal; margin-right: 5px; }
+        #tvchart { width: 100%; height: 280px; border-radius: 8px; overflow: hidden; background: #fff; margin-bottom: 15px;}
+        .indicator-val { font-weight: bold; color: var(--text-main); font-size: 13px; }
+
+        .ai-plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px;}
+        .ai-plan-card { background: white; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; text-align: center; transition: 0.2s;}
+        .ai-plan-card:hover { border-color: var(--accent); box-shadow: 0 4px 10px rgba(24,119,242,0.1); transform: translateY(-3px);}
+        .ai-plan-title { font-size: 12px; font-weight: bold; margin-bottom: 10px; color: #1e293b; display: flex; align-items: center; justify-content: center; gap: 5px;}
+        .ai-plan-row { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 6px; border-bottom: 1px solid #f1f5f9; padding-bottom: 4px;}
+        .ai-plan-row span { color: #64748b;}
+        .ai-plan-row strong { color: #0f172a;}
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand"><i class="fas fa-chart-pie"></i> DINAMO Pro</div>
+        <a href="/" class="menu-item"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="/portofolio" class="menu-item"><i class="fas fa-wallet"></i> Portofolio</a>
+        <a href="/favorit" class="menu-item"><i class="fas fa-star"></i> Watchlist</a>
+        <a href="/screener" class="menu-item"><i class="fas fa-filter"></i> Screener</a>
+        <a href="/jurnal" class="menu-item"><i class="fas fa-book"></i> Jurnal Evaluasi</a>
+        <a href="/simulator" class="menu-item active"><i class="fas fa-flask"></i> Lab Trading</a>
+        {% if current_user.is_authenticated %}
+        <a href="/auth/logout" class="menu-item" style="margin-top:auto; color:rgba(255,255,255,0.5); font-size:13px;">
+            <i class="fas fa-sign-out-alt"></i> Logout ({{ current_user.username }})
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="main-content">
+        <div class="top-header">
+            <h2><i class="fas fa-flask" style="color: var(--accent); margin-right: 10px;"></i> Laboratorium & Validator Trading</h2>
+            <div style="font-size: 12px; color: #1877f2; font-weight: 700; background: #eef2ff; padding: 8px 15px; border-radius: 20px; border: 1px solid #c7d2fe;">
+                <i class="fas fa-robot"></i> AI Risk Validator
+            </div>
+        </div>
+
+        <p style="color: #64748b; margin-top: -10px; margin-bottom: 25px;">Uji rencana Anda di sini. AI akan mensintesis tren, bandar, dan makro untuk mengkritisi strategi Anda serta menawarkan alternatif yang lebih rasional.</p>
+
+        <div class="grid-container">
+            <!-- PANEL KIRI: INPUT & GRAFIK -->
+            <div class="col-form">
+                <div class="card" style="position: relative;">
+                    <h3><i class="fas fa-search" style="color: #3b82f6;"></i> 1. Cari Saham</h3>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <input type="text" id="kodeSaham" class="form-control" placeholder="Ketik Kode Saham..." autocomplete="off" value="{{ inputs.kode if inputs else '' }}">
+                        <div id="suggestionBox" class="autocomplete-suggestions"></div>
+                    </div>
+                </div>
+
+                <div id="dataSahamTerkini" class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <div>
+                            <strong id="labelKodeSaham" style="font-size: 18px;"></strong>
+                            <span id="labelNamaPerusahaan" style="color: var(--text-muted); font-size: 11px; display: block;"></span>
+                        </div>
+                        <div style="text-align: right;">
+                            <strong style="font-size: 18px;">Rp <span id="labelHargaTerkini"></span></strong>
+                            <div id="labelPerubahanHarga" style="font-size: 11px; font-weight: bold;"></div>
+                        </div>
+                    </div>
+                    <div id="tvchart"></div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11px; background: #f8fafc; padding: 10px; border-radius: 8px;">
+                        <div><span class="indicator-label">Rekom. AI:</span> <strong id="labelRekomSistem"></strong></div>
+                        <div><span class="indicator-label">Trend (SMA20):</span> Rp <span id="labelSMA20" class="indicator-val"></span></div>
+                        <div><span class="indicator-label">RSI / MACD:</span> <span id="labelRSI" class="indicator-val"></span> / <span id="labelMACD" class="indicator-val"></span></div>
+                        <div><span class="indicator-label">Support BB:</span> Rp <span id="labelSupportBB" class="indicator-val"></span></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><i class="fas fa-pen-to-square" style="color: #3b82f6;"></i> 2. Masukkan Rencana Anda</h3>
+                    <form action="/simulator" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="kode" id="kodeFormHidden" value="{{ inputs.kode if inputs else '' }}">
+                        <input type="hidden" name="keterangan_screener" value="{{ keterangan_screener }}">
+                        <input type="hidden" name="jurnal_mode" id="form_jurnal_mode" value="{{ inputs.jurnal_mode if inputs and 'jurnal_mode' in inputs else 'Manual (Custom)' }}">
+                        <input type="hidden" name="jurnal_hari" id="form_jurnal_hari" value="{{ inputs.jurnal_hari if inputs and 'jurnal_hari' in inputs else '14' }}">
+
+                        <div class="form-group">
+                            <label>Modal yang Disiapkan (Rp)</label>
+                            <input type="number" name="modal" class="form-control" value="{{ inputs.modal if inputs else '10000000' }}" required>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label>Target Beli (Entry)</label>
+                                <input type="number" step="any" name="harga_entry" id="input_entry" class="form-control" placeholder="Cth: 450" value="{{ inputs.harga_entry if inputs else '' }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Target Jual (Take Profit)</label>
+                                <input type="number" step="any" name="target_tp" id="input_tp" class="form-control" placeholder="Cth: 500" value="{{ inputs.target_tp if inputs else '' }}" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Batas Kerugian (Stop Loss)</label>
+                            <input type="number" step="any" name="target_sl" id="input_sl" class="form-control" placeholder="Cth: 430" value="{{ inputs.target_sl if inputs else '' }}" required>
+                        </div>
+                        <button type="submit" class="btn-submit"><i class="fas fa-radar"></i> Eksekusi Analisis</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- PANEL KANAN: HASIL AI -->
+            <div class="col-results">
+                {% if hasil %}
+                    {% if keterangan_screener %}
+                    <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #22c55e; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; color: #166534; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                        <i class="fas fa-satellite-dish" style="margin-right: 8px; font-size: 16px;"></i>
+                        <b>Sinyal dari Screener:</b> {{ keterangan_screener }}
+                    </div>
+                    {% endif %}
+
+                    <div class="card" style="border-left: 4px solid #3b82f6;">
+                        <h3><i class="fas fa-user-check" style="color: #3b82f6;"></i> A. Evaluasi Rencana Anda</h3>
+
+                        {% if hasil.error %}
+                            <div class="verdict-item verdict-bahaya">
+                                <i class="fas fa-exclamation-triangle verdict-icon"></i>
+                                <div><strong>Error:</strong> {{ hasil.error }}</div>
+                            </div>
+                        {% else %}
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px;">
+                                <div class="stat-box">
+                                    <div class="stat-title">Risk/Reward Anda</div>
+                                    <div class="stat-val" style="color: {% if hasil.rr_ratio >= 1.5 %}var(--green){% else %}var(--red){% endif %};">1 : {{ hasil.rr_ratio }}</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-title">Potensi Cuan</div>
+                                    <div class="stat-val" style="color: var(--green);">+{{ hasil.cuan_pct }}%</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-title">Batas Rugi (SL)</div>
+                                    <div class="stat-val" style="color: var(--red);">-{{ hasil.rugi_pct }}%</div>
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 20px; border-radius: 10px; background: white; padding: 18px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+                                <h4 style="margin: 0 0 10px 0; font-size: 13px; color: #334155; text-align: center; text-transform: uppercase;"><i class="fas fa-wallet"></i> Simulasi Dana (Money Management 2%)</h4>
+
+                                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #e2e8f0; padding-bottom: 10px; margin-bottom: 10px;">
+                                    <div style="font-size: 12px; color: #64748b;">Rekomendasi Beli Aman</div>
+                                    <div style="font-size: 18px; font-weight: 800; color: #3b82f6;"><i class="fas fa-shopping-cart"></i> {{ "{:,}".format(hasil.lot_maksimal|int).replace(',', '.') }} Lot</div>
+                                </div>
+
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px;">
+                                    <span style="color: #64748b;">Modal Terpakai ({{ hasil.porsi_modal_pct }}%)</span>
+                                    <strong style="color: #0f172a;">Rp {{ "{:,}".format(hasil.modal_terpakai|int).replace(',', '.') }}</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px;">
+                                    <span style="color: #64748b;">Jika Kena Target Cuan (TP)</span>
+                                    <strong style="color: var(--green);">+ Rp {{ "{:,}".format(hasil.real_cuan_rp|int).replace(',', '.') }}</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
+                                    <span style="color: #64748b;">Jika Jatuh ke Cut Loss (SL)</span>
+                                    <strong style="color: var(--red);">- Rp {{ "{:,}".format(hasil.real_rugi_rp|int).replace(',', '.') }}</strong>
+                                </div>
+
+                                <div style="margin-top: 12px; font-size: 11px; background: #f8fafc; padding: 8px; border-radius: 6px; color: #64748b; line-height: 1.4;">
+                                    <i class="fas fa-info-circle" style="color: #3b82f6;"></i> Berapapun Lot yang disarankan, <b>kerugian maksimal</b> Anda tidak akan pernah melebihi 2% dari Total Modal yang Anda input. Psikologi trading tetap terjaga!
+                                </div>
+                            </div>
+
+                            <h4 style="font-size: 12px; margin-bottom: 10px; color: #475569; text-transform: uppercase;">Sintesis Analisis AI:</h4>
+                            <div style="max-height: 250px; overflow-y: auto; padding-right: 5px;">
+                                {% for v in hasil.verdict %}
+                                    <div class="verdict-item {% if v.status == 'aman' %}verdict-aman{% elif v.status == 'peringatan' %}verdict-peringatan{% else %}verdict-bahaya{% endif %}">
+                                        <i class="fas {{ v.ikon }} verdict-icon"></i>
+                                        <div>{{ v.teks }}</div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- TOMBOL SIMPAN KE JURNAL -->
+                    <form action="/simpan_jurnal" method="POST" id="formJurnal" style="margin-top: 15px; margin-bottom: 20px;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="kode" value="{{ hasil.kode }}">
+                        <input type="hidden" name="mode" id="jurnal_mode" value="{{ inputs.jurnal_mode if inputs and 'jurnal_mode' in inputs else 'Manual (Custom)' }}">
+                        <input type="hidden" name="hari_durasi" id="jurnal_hari" value="{{ inputs.jurnal_hari if inputs and 'jurnal_hari' in inputs else '14' }}">
+                        <input type="hidden" name="entry" id="jurnal_entry" value="{{ inputs.harga_entry if inputs else '' }}">
+                        <input type="hidden" name="tp" id="jurnal_tp" value="{{ inputs.target_tp if inputs else '' }}">
+                        <input type="hidden" name="sl" id="jurnal_sl" value="{{ inputs.target_sl if inputs else '' }}">
+                        <button type="button" onclick="submitJurnalForm()" style="width: 100%; background: #10b981; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px; transition: 0.2s; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2);">
+                            <i class="fas fa-save"></i> Rekam & Evaluasi Rencana Ini (Paper Trading)
+                        </button>
+                    </form>
+
+                    <!-- BAGIAN 2: ALTERNATIF DARI AI -->
+                    {% if not hasil.error and hasil.ai_alternatif %}
+                    <div class="card" style="border-left: 4px solid #8b5cf6; background: #faf5ff;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                            <h3 style="margin:0; font-size:16px;"><i class="fas fa-robot" style="color: #8b5cf6;"></i> B. Alternatif Rekomendasi AI</h3>
+                            <span style="padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 800; color: white; background-color: {% if hasil.tingkat_risiko == 'RENDAH' %}#10b981{% elif hasil.tingkat_risiko == 'SEDANG' %}#f59e0b{% elif hasil.tingkat_risiko == 'TINGGI' %}#ef4444{% else %}#1c1e21{% endif %}; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                Risiko Saat Ini: {{ hasil.tingkat_risiko }}
+                            </span>
+                        </div>
+
+                        <p style="font-size: 12px; color: #475569; margin-top: 5px; margin-bottom: 15px; padding: 8px; background: rgba(255,255,255,0.6); border-radius: 6px; border-left: 2px solid #cbd5e1;">
+                            <b>Analisis Kondisi:</b> {{ hasil.pesan_risiko_ai }}<br><br>
+                            <i>*Klik kotak di bawah untuk menyalin strategi otomatis ke form, lalu klik tombol hijau Rekam.</i>
+                        </p>
+
+                        {% if hasil.tingkat_risiko != 'FATAL' %}
+                        <div class="ai-plan-grid">
+                            {% if hasil.show_short_term %}
+                                <div class="ai-plan-card" style="cursor: pointer;" onclick="pilihRencanaAI('Scalping AI', {{ hasil.ai_alternatif.scalp.entry }}, {{ hasil.ai_alternatif.scalp.tp }}, {{ hasil.ai_alternatif.scalp.sl }}, 3)">
+                                    <div class="ai-plan-title" style="color: #f59e0b;"><i class="fas fa-bolt"></i> Scalping (3 Hari)</div>
+                                    <div class="ai-plan-row"><span>Beli Area</span> <strong>Rp {{ "{:,}".format(hasil.ai_alternatif.scalp.entry).replace(',', '.') }}</strong></div>
+                                    <div class="ai-plan-row"><span>Jual (TP)</span> <strong style="color:var(--green)">Rp {{ "{:,}".format(hasil.ai_alternatif.scalp.tp).replace(',', '.') }}</strong></div>
+                                    <div class="ai-plan-row" style="border:none;"><span>Cut Loss</span> <strong style="color:var(--red)">Rp {{ "{:,}".format(hasil.ai_alternatif.scalp.sl).replace(',', '.') }}</strong></div>
+                                </div>
+                                <div class="ai-plan-card" style="cursor: pointer; border-color: #8b5cf6; border-width: 2px;" onclick="pilihRencanaAI('Swing AI', {{ hasil.ai_alternatif.swing.entry }}, {{ hasil.ai_alternatif.swing.tp }}, {{ hasil.ai_alternatif.swing.sl }}, 14)">
+                                    <div class="ai-plan-title" style="color: #8b5cf6;"><i class="fas fa-clock"></i> Swing (14 Hari)</div>
+                                    <div class="ai-plan-row"><span>Beli Area</span> <strong>Rp {{ "{:,}".format(hasil.ai_alternatif.swing.entry).replace(',', '.') }}</strong></div>
+                                    <div class="ai-plan-row"><span>Jual (TP)</span> <strong style="color:var(--green)">Rp {{ "{:,}".format(hasil.ai_alternatif.swing.tp).replace(',', '.') }}</strong></div>
+                                    <div class="ai-plan-row" style="border:none;"><span>Cut Loss</span> <strong style="color:var(--red)">Rp {{ "{:,}".format(hasil.ai_alternatif.swing.sl).replace(',', '.') }}</strong></div>
+                                </div>
+                            {% else %}
+                                <div class="ai-plan-card" style="background: #fef2f2; border-color: #fecaca; color: #991b1b; display: flex; flex-direction: column; justify-content: center; align-items: center; grid-column: span 2; opacity: 0.8; cursor: not-allowed;">
+                                    <i class="fas fa-ban" style="font-size: 24px; margin-bottom: 8px;"></i>
+                                    <div style="font-weight: 800; font-size: 13px;">Scalping & Swing Tidak Disarankan</div>
+                                    <div style="font-size: 11px; margin-top: 5px;">Risiko jangka pendek terlalu masif.</div>
+                                </div>
+                            {% endif %}
+
+                            <div class="ai-plan-card" style="cursor: pointer; background: #f0f9ff;" onclick="pilihRencanaAI('Investasi AI', {{ hasil.ai_alternatif.invest.entry }}, {{ hasil.ai_alternatif.invest.tp }}, {{ hasil.ai_alternatif.invest.sl }}, 90)">
+                                <div class="ai-plan-title" style="color: #3b82f6;"><i class="fas fa-calendar-alt"></i> Invest (90 Hari)</div>
+                                <div class="ai-plan-row"><span>Beli Antre</span> <strong>Rp {{ "{:,}".format(hasil.ai_alternatif.invest.entry).replace(',', '.') }}</strong></div>
+                                <div class="ai-plan-row"><span>Jual (TP)</span> <strong style="color:var(--green)">Rp {{ "{:,}".format(hasil.ai_alternatif.invest.tp).replace(',', '.') }}</strong></div>
+                                <div class="ai-plan-row" style="border:none;"><span>Cut Loss</span> <strong style="color:var(--red)">Rp {{ "{:,}".format(hasil.ai_alternatif.invest.sl).replace(',', '.') }}</strong></div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                {% else %}
+                    <div class="card" style="height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: #94a3b8;">
+                        <i class="fas fa-microchip" style="font-size: 60px; margin-bottom: 20px; opacity: 0.3;"></i>
+                        <h3>Sistem Validator Menunggu...</h3>
+                        <p style="font-size: 13px; max-width: 300px;">Masukkan Kode Saham dan Lengkapi Rencana Anda di panel sebelah kiri untuk dianalisis oleh AI.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Nav (Mobile) -->
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
+      <ul class="bottom-nav-items">
+        <li class="bottom-nav-item-wrapper">
+          <a href="/" class="bottom-nav-item">
+            <i class="fas fa-th-large"></i><span class="nav-label">Dashboard</span>
+          </a>
+        </li>
+        <li class="bottom-nav-item-wrapper">
+          <a href="/screener" class="bottom-nav-item">
+            <i class="fas fa-filter"></i><span class="nav-label">Screener</span>
+          </a>
+        </li>
+        <li class="bottom-nav-item-wrapper">
+          <a href="/jurnal" class="bottom-nav-item">
+            <i class="fas fa-book"></i><span class="nav-label">Jurnal</span>
+          </a>
+        </li>
+        <li class="bottom-nav-item-wrapper">
+          <a href="/simulator" class="bottom-nav-item active">
+            <i class="fas fa-flask"></i><span class="nav-label">Lab</span>
+          </a>
+        </li>
+        <li class="bottom-nav-item-wrapper">
+          <a href="/portofolio" class="bottom-nav-item">
+            <i class="fas fa-wallet"></i><span class="nav-label">Porto</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <script>
+        const chartContainer = document.getElementById('tvchart');
+        let chart, candlestickSeries;
+
+        function inisialisasiGrafik(data) {
+            if (!chartContainer) return;
+            if (chart) { chart.remove(); }
+            chart = LightweightCharts.createChart(chartContainer, {
+                width: chartContainer.clientWidth, height: 280,
+                layout: { textColor: '#1c1e21', background: { type: 'solid', color: '#ffffff' } },
+                grid: { vertLines: { color: '#f0f2f5' }, horzLines: { color: '#f0f2f5' } },
+                crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+                timeScale: { borderColor: '#e5e7eb', timeVisible: true, secondsVisible: false, rightOffset: 5 },
+                rightPriceScale: { borderColor: '#e5e7eb' },
+            });
+            candlestickSeries = chart.addCandlestickSeries({ upColor: '#26a69a', downColor: '#ef5350', borderVisible: false, wickUpColor: '#26a69a', wickDownColor: '#ef5350' });
+            candlestickSeries.setData(data);
+            chart.timeScale().fitContent();
+        }
+
+        window.addEventListener('resize', () => { if(chart) chart.applyOptions({ width: chartContainer.clientWidth }); });
+
+        const daftarSaham = ["BBCA","BBRI","BMRI","BBNI","ARTO","BRIS","BBTN","BDMN","BNGA","PNBN","NISP","ADRO","PTBA","ITMG","PGAS","MEDC","AKRA","BUMI","HRUM","ENRG","INDY","DOID","ELSA","BREN","CUAN","PGEO","UNVR","ICBP","INDF","MYOR","AMRT","MAPI","CPIN","CMRY","GGRM","HMSP","MIDI","ACES","ERAA","MAPA","JPFA","CLEO","GOTO","EMTK","BUKA","WIFI","WIRG","BELI","MLPT","TLKM","JSMR","EXCL","ISAT","WIKA","PTPP","ADHI","WSKT","MTEL","TOWR","TBIG","META","CMNP","ASII","UNTR","AUTO","SMSM","HEXA","IMAS","BMTR","MARK","ARNA","BSDE","CTRA","SMRA","PWON","ASRI","LPKR","SSIA","KIJA","DILD","KLBF","MIKA","HEAL","SIDO","SILO","PRDA","TSPC","PEHA","BRPT","TPIA","INKP","TKIM","ANTM","INCO","MDKA","BRMS","AMMN","MBMA","NCKL","SMGR","INTP","ESSA","AVIA","AALI","GOLD","OIL","GAS","COPPER","WHEAT","USDIDR","US10Y"];
+
+        const inputKode = document.getElementById('kodeSaham');
+        const suggestionBox = document.getElementById('suggestionBox');
+        const panelDataTerkini = document.getElementById('dataSahamTerkini');
+        const inputKodeHidden = document.getElementById('kodeFormHidden');
+
+        if(inputKode) {
+            inputKode.addEventListener('input', function() {
+                const q = this.value.toUpperCase();
+                inputKodeHidden.value = q;
+                suggestionBox.innerHTML = '';
+                if (!q) { suggestionBox.style.display = 'none'; return; }
+                const filtered = daftarSaham.filter(s => s.includes(q));
+                if (filtered.length > 0) {
+                    suggestionBox.style.display = 'block';
+                    filtered.forEach(saham => {
+                        const div = document.createElement('div');
+                        div.className = 'suggestion-item';
+                        div.innerHTML = saham.replace(new RegExp(`(${q})`, "gi"), "<strong>$1</strong>");
+                        div.onclick = () => { inputKode.value = saham; inputKodeHidden.value = saham; suggestionBox.style.display = 'none'; ambilDataSahamTerkini(saham); };
+                        suggestionBox.appendChild(div);
+                    });
+                } else { suggestionBox.style.display = 'none'; }
+            });
+            inputKode.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') { e.preventDefault(); const q = this.value.toUpperCase().trim(); if (q) { inputKodeHidden.value = q; suggestionBox.style.display = 'none'; ambilDataSahamTerkini(q); } }
+            });
+            document.addEventListener('click', e => { if (e.target.id !== 'kodeSaham') suggestionBox.style.display = 'none'; });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedKode = document.getElementById('kodeFormHidden').value;
+            if (savedKode && savedKode.trim()) { ambilDataSahamTerkini(savedKode); }
+        });
+
+        function ambilDataSahamTerkini(kode) {
+            fetch('/api/data_saham/' + kode)
+                .then(r => { if (!r.ok) throw new Error('Data tidak ditemukan / Saham tidak valid'); return r.json(); })
+                .then(data => {
+                    panelDataTerkini.style.display = 'block';
+                    document.getElementById('labelKodeSaham').textContent = data.kode;
+                    document.getElementById('labelNamaPerusahaan').textContent = data.nama;
+                    document.getElementById('labelHargaTerkini').textContent = data.harga_terakhir.toLocaleString('id-ID');
+                    const lbl = document.getElementById('labelPerubahanHarga');
+                    if (data.perubahan_persen > 0) { lbl.className = 'naik'; lbl.textContent = '▲ +' + data.perubahan_persen + '%'; }
+                    else if (data.perubahan_persen < 0) { lbl.className = 'turun'; lbl.textContent = '▼ ' + data.perubahan_persen + '%'; }
+                    else { lbl.className = ''; lbl.textContent = '0%'; }
+                    const ind = data.analisa_indikator;
+                    if (ind) {
+                        const lr = document.getElementById('labelRekomSistem');
+                        lr.textContent = ind.rekomendasi;
+                        lr.style.color = ind.rekomendasi.includes('Jual') ? 'var(--red)' : ind.rekomendasi.includes('Beli') ? 'var(--green)' : 'var(--text-main)';
+                        document.getElementById('labelSMA20').textContent = ind.sma20.toLocaleString('id-ID');
+                        document.getElementById('labelRSI').textContent = ind.rsi;
+                        document.getElementById('labelMACD').textContent = ind.macd;
+                        document.getElementById('labelSupportBB').textContent = ind.bb_bawah.toLocaleString('id-ID');
+                    } else { document.getElementById('labelRekomSistem').textContent = "Data Tidak Cukup"; }
+                    inisialisasiGrafik(data.ohlc_data);
+                })
+                .catch(err => { alert(err.message); });
+        }
+
+        function pilihRencanaAI(namaMode, entry, tp, sl, hari) {
+            document.getElementById('input_entry').value = entry;
+            document.getElementById('input_tp').value = tp;
+            document.getElementById('input_sl').value = sl;
+            document.getElementById('jurnal_mode').value = namaMode;
+            document.getElementById('jurnal_hari').value = hari;
+            document.getElementById('form_jurnal_mode').value = namaMode;
+            document.getElementById('form_jurnal_hari').value = hari;
+            ['input_entry','input_tp','input_sl'].forEach(id => {
+                const el = document.getElementById(id);
+                el.style.backgroundColor = '#e0e7ff';
+                el.style.transition = 'background-color 0.3s';
+                setTimeout(() => { el.style.backgroundColor = 'white'; }, 800);
+            });
+        }
+
+        function submitJurnalForm() {
+            const e = document.getElementById('input_entry').value;
+            const t = document.getElementById('input_tp').value;
+            const s = document.getElementById('input_sl').value;
+            if(!e || !t || !s) { alert("Harap lengkapi Target Beli, Jual, dan Stop Loss terlebih dahulu sebelum merekam!"); return; }
+            document.getElementById('jurnal_entry').value = e;
+            document.getElementById('jurnal_tp').value = t;
+            document.getElementById('jurnal_sl').value = s;
+            document.getElementById('formJurnal').submit();
+        }
+    </script>
+</body>
+</html>

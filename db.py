@@ -35,6 +35,18 @@ class Database:
     created_at    TEXT    DEFAULT (datetime('now'))
 )''')
             conn.execute('CREATE INDEX IF NOT EXISTS idx_users_username ON users (username)')
+            conn.execute('''CREATE TABLE IF NOT EXISTS jurnal (
+                id            INTEGER PRIMARY KEY AUTOINCREMENT,
+                ticker        TEXT NOT NULL,
+                mode          TEXT NOT NULL DEFAULT 'Manual (Custom)',
+                harga_entry   REAL NOT NULL,
+                target_tp     REAL NOT NULL,
+                target_sl     REAL NOT NULL,
+                status        TEXT NOT NULL DEFAULT 'Pending⏳',
+                waktu         TEXT NOT NULL,
+                tenggat_waktu TEXT,
+                evaluasi      TEXT DEFAULT '-'
+            )''')
 
     def _conn(self):
         return sqlite3.connect(self.db_path)
@@ -167,6 +179,38 @@ class Database:
                 (username, password_hash)
             )
             return cur.lastrowid
+
+
+    # ── Jurnal Evaluasi (Paper Trading) ──────────────────────────────────
+
+    def get_jurnal_all(self) -> list:
+        with self._conn() as conn:
+            return conn.execute(
+                '''SELECT id, ticker, mode, harga_entry, target_tp, target_sl,
+                          status, waktu, tenggat_waktu, evaluasi
+                   FROM jurnal ORDER BY id DESC'''
+            ).fetchall()
+
+    def tambah_jurnal(self, ticker: str, mode: str, entry: float, tp: float,
+                      sl: float, waktu: str, tenggat: str):
+        with self._conn() as conn:
+            conn.execute(
+                '''INSERT INTO jurnal
+                   (ticker, mode, harga_entry, target_tp, target_sl, status, waktu, tenggat_waktu, evaluasi)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+                (ticker, mode, entry, tp, sl, 'Pending⏳', waktu, tenggat, '-')
+            )
+
+    def update_jurnal_status(self, j_id: int, status: str, evaluasi: str):
+        with self._conn() as conn:
+            conn.execute(
+                'UPDATE jurnal SET status = ?, evaluasi = ? WHERE id = ?',
+                (status, evaluasi, j_id)
+            )
+
+    def hapus_jurnal(self, j_id: int):
+        with self._conn() as conn:
+            conn.execute('DELETE FROM jurnal WHERE id = ?', (j_id,))
 
 
 db = Database()

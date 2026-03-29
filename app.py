@@ -724,6 +724,388 @@ def hapus_porto(kode_saham):
     return redirect('/portofolio')
 
 
+@app.route('/api/data_saham/<kode_saham>')
+def api_data_saham(kode_saham):
+    """JSON endpoint used by Lab Trading page to fetch live stock data + chart."""
+    try:
+        from ta.momentum import RSIIndicator
+        from ta.volatility import BollingerBands
+        from ta.trend import MACD as MACDIndicator
+        kode_upper = kode_saham.upper()
+        is_komoditas = kode_upper in KOMODITAS_ALIAS
+        ticker = kode_upper + '.JK' if not is_komoditas else KOMODITAS_ALIAS[kode_upper]
+
+        saham = yf.Ticker(ticker)
+        hist = saham.history(period="4mo", interval="1d")
+
+        if hist.empty:
+            return {'error': 'Data riwayat kosong atau saham tidak valid'}, 404
+
+        harga_terakhir = hist['Close'].iloc[-1]
+        harga_buka = hist['Open'].iloc[-1]
+        perubahan_persen = ((harga_terakhir - harga_buka) / harga_buka) * 100 if harga_buka != 0 else 0
+
+        ohlc_data = []
+        for i, r in hist.iterrows():
+            if not (pd.isna(r['Open']) or pd.isna(r['Close'])):
+                ohlc_data.append({
+                    'time': i.strftime('%Y-%m-%d'),
+                    'open': round(r['Open'], 2), 'high': round(r['High'], 2),
+                    'low': round(r['Low'], 2), 'close': round(r['Close'], 2)
+                })
+
+        analisa_indikator = None
+        if len(hist) > 35:
+            sma20 = hist['Close'].tail(20).mean()
+            rsi_val = RSIIndicator(close=hist["Close"], window=14).rsi().iloc[-1]
+            ind_bb = BollingerBands(close=hist["Close"], window=20, window_dev=2)
+            bb_bawah_val = ind_bb.bollinger_lband().iloc[-1]
+            bb_atas_val = ind_bb.bollinger_hband().iloc[-1]
+            macd_hist = MACDIndicator(close=hist["Close"]).macd_diff().iloc[-1]
+
+            rekomendasi_sistem = "Tahan (Netral)"
+            if int(harga_terakhir) == int(sma20) and rsi_val >= 99:
+                rekomendasi_sistem = "SUSPEND / MATI"
+            elif rsi_val < 30 and harga_terakhir <= bb_bawah_val:
+                rekomendasi_sistem = "Strong Beli (Pantulan BB Bawah)"
+            elif rsi_val > 70 and harga_terakhir >= bb_atas_val:
+                rekomendasi_sistem = "Strong Jual (Puncak BB Atas)"
+            elif macd_hist > 0:
+                rekomendasi_sistem = "Beli (MACD Positif)"
+            elif harga_terakhir < sma20:
+                rekomendasi_sistem = "Wait & See (Downtrend)"
+
+            analisa_indikator = {
+                'rekomendasi': rekomendasi_sistem,
+                'sma20': int(sma20) if not is_komoditas else round(sma20, 2),
+                'rsi': round(rsi_val, 1),
+                'bb_atas': int(bb_atas_val) if not is_komoditas else round(bb_atas_val, 2),
+                'bb_bawah': int(bb_bawah_val) if not is_komoditas else round(bb_bawah_val, 2),
+                'macd': round(macd_hist, 2) if pd.notna(macd_hist) else 0
+            }
+
+        return {
+            'kode': kode_upper,
+            'nama': kode_upper + " (BEI)",
+            'harga_terakhir': int(harga_terakhir) if not is_komoditas else round(harga_terakhir, 2),
+            'perubahan_persen': round(perubahan_persen, 2),
+            'ohlc_data': ohlc_data,
+            'analisa_indikator': analisa_indikator
+        }
+    except Exception as e:
+        logger.warning("api_data_saham error: %s — %s", kode_saham, e)
+        return {'error': str(e)}, 500
+
+
+@app.route('/simulator', methods=['GET', 'POST'])
+def simulator():
+    _, data_komoditas, berita_umum, _ = get_cached_data()
+    hasil_simulasi = None
+    input_user = {}
+    keterangan_screener = ""
+
+    if request.method == 'POST':
+        kode_input = request.form.get('kode', '').upper().strip()
+        keterangan_screener = request.form.get('keterangan_screener', '')
+
+        if not kode_input:
+            return render_template('simulator.html', hasil={'error': 'Kode saham kosong!'},
+                                   inputs=input_user, komoditas=data_komoditas,
+                                   berita=berita_umum, waktu_update=get_waktu_update(),
+                                   keterangan_screener=keterangan_screener)
+
+        is_komoditas = kode_input in KOMODITAS_ALIAS
+        kode = kode_input.replace('.JK', '') + '.JK' if not is_komoditas else KOMODITAS_ALIAS[kode_input]
+
+        try:
+            jurnal_mode = request.form.get('jurnal_mode', 'Manual (Custom)')
+            jurnal_hari = request.form.get('jurnal_hari', '14')
+            val_entry = request.form.get('harga_entry', '0').replace(',', '')
+            val_tp = request.form.get('target_tp', '0').replace(',', '')
+            val_sl = request.form.get('target_sl', '0').replace(',', '')
+            val_modal = request.form.get('modal', '10000000').replace(',', '')
+
+            harga_entry = float(val_entry) if val_entry else 0.0
+            target_tp = float(val_tp) if val_tp else 0.0
+            target_sl = float(val_sl) if val_sl else 0.0
+            modal = float(val_modal) if val_modal else 10000000.0
+
+            input_user = {
+                'kode': kode_input,
+                'harga_entry': harga_entry if harga_entry % 1 != 0 else int(harga_entry),
+                'target_tp': target_tp if target_tp % 1 != 0 else int(target_tp),
+                'target_sl': target_sl if target_sl % 1 != 0 else int(target_sl),
+                'modal': int(modal),
+                'jurnal_mode': jurnal_mode,
+                'jurnal_hari': int(jurnal_hari)
+            }
+
+            if harga_entry <= 0 or target_tp <= 0 or target_sl <= 0:
+                return render_template('simulator.html',
+                                       hasil={'error': 'Harga Entry, Target Cuan, dan Cut Loss harus > 0.'},
+                                       inputs=input_user, komoditas=data_komoditas,
+                                       berita=berita_umum, waktu_update=get_waktu_update(),
+                                       keterangan_screener=keterangan_screener)
+
+            saham_info = proses_saham_tunggal(kode)
+            if saham_info:
+                sektor_aktif = 'Default'
+                if not is_komoditas:
+                    for sek, saham_list in SAHAM_IHSG.items():
+                        if kode in saham_list:
+                            sektor_aktif = sek
+                            break
+
+                komoditas_dinamis = ambil_komoditas_sektor(sektor_aktif, "1mo", "1d")
+                kom_utama = komoditas_dinamis[0] if komoditas_dinamis and not is_komoditas else None
+
+                potensi_cuan_rp = target_tp - harga_entry
+                potensi_rugi_rp = harga_entry - target_sl
+                rr_ratio = potensi_cuan_rp / potensi_rugi_rp if potensi_rugi_rp > 0 else 0
+                max_rugi_rp = modal * 0.02
+                lot_maksimal = int(max_rugi_rp / (potensi_rugi_rp * 100)) if potensi_rugi_rp > 0 else 0
+
+                modal_terpakai = lot_maksimal * 100 * harga_entry
+                if modal_terpakai > modal:
+                    lot_maksimal = int(modal / (harga_entry * 100))
+                    modal_terpakai = lot_maksimal * 100 * harga_entry
+
+                verdict = []
+                harga_skrg = saham_info['harga']
+                sma20 = saham_info['sma20']
+                bb_bawah = saham_info.get('bb_bawah', harga_skrg * 0.95)
+                bb_atas = saham_info.get('bb_atas', harga_skrg * 1.05)
+                rsi = saham_info['rsi']
+                macd = saham_info['macd']
+                vol_spike = saham_info.get('vol_spike_pct', 0)
+                range_vol = bb_atas - bb_bawah if (bb_atas - bb_bawah) > 0 else harga_skrg * 0.05
+
+                # Determine risk level & AI message
+                tingkat_risiko = "SEDANG"
+                show_short_term = True
+                pesan_risiko_ai = ""
+
+                if harga_skrg <= 50 and not is_komoditas:
+                    tingkat_risiko = "FATAL"; show_short_term = False
+                    pesan_risiko_ai = "Saham tertidur di lantai dasar (Gocap/Rp 50). Likuiditas mati dan modal berisiko tersandera tanpa kepastian. SANGAT TIDAK DISARANKAN untuk melakukan trading."
+                elif saham_info['rekomendasi'] == "SUSPEND / MATI":
+                    tingkat_risiko = "FATAL"; show_short_term = False
+                    pesan_risiko_ai = "Saham disuspensi bursa atau tidak ada transaksi sama sekali. Jauhi emiten ini."
+                elif harga_skrg < sma20 and rsi > 45:
+                    tingkat_risiko = "TINGGI"; show_short_term = False
+                    pesan_risiko_ai = f"Downtrend cukup kuat (Harga Rp {harga_skrg} di bawah SMA20: Rp {int(sma20)}) dan indikator belum oversold. Trading jangka pendek (Scalping/Swing) sangat berisiko tergilas arus. AI hanya menyarankan opsi Investasi antre bawah."
+                elif harga_skrg < sma20 and rsi <= 45:
+                    tingkat_risiko = "SEDANG"
+                    pesan_risiko_ai = f"Downtrend, namun RSI mulai Jenuh Jual ({rsi}). Ada peluang teknikal rebound (pantulan) dari support BB Bawah (Rp {int(bb_bawah)}) dengan risiko menengah. Wajib disiplin Stop Loss!"
+                elif harga_skrg > sma20 and macd > 0:
+                    tingkat_risiko = "RENDAH"
+                    pesan_risiko_ai = "Uptrend terkonfirmasi (Harga > SMA20) dengan momentum MACD positif. Risiko relatif rendah, sangat cocok untuk berbagai mode trading (Scalping, Swing, Invest)."
+                else:
+                    tingkat_risiko = "SEDANG"
+                    pesan_risiko_ai = "Fase konsolidasi/netral. Pasar sedang ragu-ragu menentukan arah. Terapkan Money Management dengan ketat jika ingin masuk."
+
+                # Build verdict list
+                if rr_ratio < 1.5:
+                    verdict.append({'status': 'bahaya', 'ikon': 'fa-times-circle',
+                                    'teks': f"Risk/Reward Ratio jelek ({round(rr_ratio,1)}x). Risiko terlalu besar dibandingkan potensi cuan. Minimal carilah rasio 1.5x ke atas."})
+                else:
+                    verdict.append({'status': 'aman', 'ikon': 'fa-check-circle',
+                                    'teks': f"Risk/Reward Ratio ideal ({round(rr_ratio,1)}x). Rencana ini masuk akal secara probabilitas matematika."})
+
+                if tingkat_risiko == 'FATAL':
+                    verdict.append({'status': 'bahaya', 'ikon': 'fa-skull-crossbones',
+                                    'teks': "SAHAM MATI/SUSPEND! Batalkan semua rencana trading di saham ini karena modal bisa nyangkut permanen."})
+                else:
+                    if harga_entry < sma20:
+                        teks_tren = f"Anda berencana 'Menangkap Pisau Jatuh'. Harga Entry (Rp {int(harga_entry)}) melawan arus tren utama yang sedang turun (di bawah rata-rata 20 hari: Rp {int(sma20)})."
+                        if harga_entry <= bb_bawah * 1.02:
+                            teks_tren += f" Namun, karena entry Anda dekat dengan Support Kuat Bollinger Bawah (Rp {int(bb_bawah)}), ini bisa menjadi strategi 'Buy on Weakness' asal ketat Cut Loss."
+                            verdict.append({'status': 'aman', 'ikon': 'fa-water', 'teks': teks_tren})
+                        else:
+                            teks_tren += " Posisi ini sangat berisiko terombang-ambing ke bawah. Pertimbangkan entry lebih rendah."
+                            verdict.append({'status': 'bahaya', 'ikon': 'fa-arrow-trend-down', 'teks': teks_tren})
+                    else:
+                        teks_tren = f"Sinergi Positif: Harga Entry (Rp {int(harga_entry)}) searah dengan Tren Naik (di atas SMA20: Rp {int(sma20)})."
+                        if macd > 0:
+                            teks_tren += f" Dorongan momentum MACD ({macd}) juga positif, bensin untuk naik masih kuat."
+                        verdict.append({'status': 'aman', 'ikon': 'fa-arrow-trend-up', 'teks': teks_tren})
+
+                    if target_tp > bb_atas * 1.05:
+                        verdict.append({'status': 'bahaya', 'ikon': 'fa-mountain',
+                                        'teks': f"Target Take Profit Anda (Rp {int(target_tp)}) terlalu agresif/tinggi. Resisten normal AI saat ini di area Rp {int(bb_atas)}. Pertimbangkan untuk menurunkannya agar lebih realistis."})
+                    else:
+                        verdict.append({'status': 'aman', 'ikon': 'fa-bullseye',
+                                        'teks': "Target Take Profit Anda realistis dan masuk akal berdasarkan rentang pergerakan historis algoritma Bollinger Bands."})
+
+                    if vol_spike >= 200:
+                        verdict.append({'status': 'peringatan', 'ikon': 'fa-fire',
+                                        'teks': f"Jejak Bandar Terdeteksi: Terjadi lonjakan volume tak wajar ({vol_spike}% dari rata-rata). Hati-hati ayunan harga liar hari ini, perketat pantauan."})
+
+                    if kom_utama:
+                        efek = "mendukung pendorong harga" if kom_utama['perubahan'] > 0 else "menekan sentimen turun"
+                        verdict.append({'status': 'peringatan', 'ikon': 'fa-globe',
+                                        'teks': f"Konteks Makro: Sentimen komoditas utama di sektor ini ({kom_utama['nama']}) sedang {kom_utama['perubahan']}% yang dapat {efek} pergerakan emiten."})
+
+                hasil_simulasi = {
+                    'kode': saham_info['kode'],
+                    'rr_ratio': round(rr_ratio, 2),
+                    'cuan_pct': round((potensi_cuan_rp / harga_entry) * 100, 2),
+                    'rugi_pct': round((potensi_rugi_rp / harga_entry) * 100, 2),
+                    'lot_maksimal': lot_maksimal,
+                    'modal_terpakai': modal_terpakai,
+                    'porsi_modal_pct': round((modal_terpakai / modal) * 100, 2) if modal > 0 else 0,
+                    'real_cuan_rp': lot_maksimal * 100 * potensi_cuan_rp,
+                    'real_rugi_rp': lot_maksimal * 100 * potensi_rugi_rp,
+                    'verdict': verdict,
+                    'harga_sekarang': int(harga_skrg),
+                    'tingkat_risiko': tingkat_risiko,
+                    'show_short_term': show_short_term,
+                    'pesan_risiko_ai': pesan_risiko_ai,
+                    'ai_alternatif': {
+                        'swing': {'entry': int(bb_bawah), 'tp': int(bb_atas), 'sl': int(bb_bawah * 0.95)},
+                        'scalp': {'entry': int(harga_skrg), 'tp': int(harga_skrg + (range_vol * 0.5)), 'sl': int(harga_skrg - (range_vol * 0.3))},
+                        'invest': {'entry': int(bb_bawah * 0.95), 'tp': int(harga_skrg * 1.25), 'sl': int(bb_bawah * 0.80)}
+                    }
+                }
+            else:
+                hasil_simulasi = {'error': 'Data teknikal saham tidak memadai.'}
+        except Exception as e:
+            logger.error("ERROR SIMULATOR: %s", e)
+            hasil_simulasi = {'error': 'Terjadi kesalahan sistem.'}
+
+    return render_template('simulator.html', hasil=hasil_simulasi, inputs=input_user,
+                           komoditas=data_komoditas, berita=berita_umum,
+                           waktu_update=get_waktu_update(), keterangan_screener=keterangan_screener)
+
+
+# ── Jurnal Evaluasi & Live Monitoring ────────────────────────────────────────
+
+@app.route('/jurnal')
+def halaman_jurnal():
+    data_jurnal = db.get_jurnal_all()
+    jurnal_list = []
+    now_dt = datetime.utcnow() + timedelta(hours=7)
+    format_date = "%Y-%m-%d %H:%M"
+
+    for row in data_jurnal:
+        j_id, ticker, mode, entry, tp, sl, status, waktu, tenggat, evaluasi = row
+        tenggat = tenggat or "Tidak Ada"
+        evaluasi = evaluasi or "-"
+
+        is_komoditas = ticker in KOMODITAS_ALIAS
+        ticker_query = ticker + '.JK' if not is_komoditas else KOMODITAS_ALIAS[ticker]
+
+        hasil = proses_saham_tunggal(ticker_query)
+        harga_skrg = hasil['harga'] if hasil else entry
+
+        progress_waktu = 0
+        saran_aktif = ""
+
+        if status == 'Pending⏳' and tenggat != "Tidak Ada":
+            try:
+                end_dt = datetime.strptime(tenggat, format_date)
+                start_dt = datetime.strptime(waktu, format_date)
+                total_sec = (end_dt - start_dt).total_seconds()
+                elapsed_sec = (now_dt - start_dt).total_seconds()
+                if total_sec > 0:
+                    progress_waktu = max(0, min(100, int((elapsed_sec / total_sec) * 100)))
+            except Exception as e:
+                logger.warning("Error hitung progress jurnal: %s", e)
+
+        status_baru = status
+        evaluasi_baru = evaluasi
+
+        if status == 'Pending⏳' and hasil:
+            if harga_skrg >= tp:
+                status_baru = 'Hit TP 🎯'
+                evaluasi_baru = "Hebat! Harga berhasil mencapai Target Take Profit. Setup teknikal terkonfirmasi dengan sempurna."
+                db.update_jurnal_status(j_id, status_baru, evaluasi_baru)
+            elif harga_skrg <= sl:
+                status_baru = 'Hit SL 🩸'
+                evaluasi_baru = "Terkena Stop Loss. Evaluasi: Apakah tren sedang turun kuat? Disiplin SL menyelamatkan modal Anda dari kebangkrutan."
+                db.update_jurnal_status(j_id, status_baru, evaluasi_baru)
+            elif tenggat != "Tidak Ada":
+                try:
+                    if now_dt > datetime.strptime(tenggat, format_date):
+                        status_baru = 'Expired ⏱️'
+                        evaluasi_baru = "Waktu Jatuh Tempo habis! Saham bergerak Sideways (datar). Sebaiknya pindahkan modal ke saham lain yang lebih agresif."
+                        db.update_jurnal_status(j_id, status_baru, evaluasi_baru)
+                except Exception:
+                    pass
+            else:
+                floating_rp = harga_skrg - entry
+                jarak_tp = tp - entry
+                jarak_sl = entry - sl
+                macd = hasil.get('macd', 0)
+                sma20 = hasil.get('sma20', 0)
+
+                if floating_rp > 0:
+                    pencapaian_tp = (floating_rp / jarak_tp) * 100 if jarak_tp > 0 else 0
+                    if pencapaian_tp >= 75:
+                        saran_aktif = f"⚠️ Cuan sudah {int(pencapaian_tp)}% dari target. Siap-siap Take Profit. Pasang Trailing Stop ketat!"
+                    elif pencapaian_tp >= 50 and macd < 0:
+                        saran_aktif = "📈 Cuan >50%, tapi momentum melemah (MACD). Pertimbangkan Take Profit Parsial (Jual 50% muatan) sekarang."
+                    elif pencapaian_tp >= 30:
+                        saran_aktif = "✅ On Track. Amankan modal dengan memindahkan Stop Loss ke Titik Entry (Break Even / Balik Modal)."
+                    else:
+                        saran_aktif = "🔄 Awal yang baik, posisi mulai profit tipis. Hold dan biarkan market bekerja."
+                else:
+                    if harga_skrg == entry:
+                        saran_aktif = "⚖️ Harga belum bergerak dari area modal. Sabar dan pantau pergerakan bursa."
+                    else:
+                        jarak_ke_sl = (abs(floating_rp) / jarak_sl) * 100 if jarak_sl > 0 else 0
+                        if jarak_ke_sl >= 80:
+                            saran_aktif = f"🚨 KRITIS: Harga sudah {int(jarak_ke_sl)}% menuju Stop Loss! Siapkan mental Cut Loss. JANGAN Average Down."
+                        elif harga_skrg < sma20 and macd < 0:
+                            saran_aktif = "⚠️ Tren tiba-tiba memburuk (Patah SMA20). Pertimbangkan Early Exit (Cut Loss lebih awal) jika harga naik sedikit."
+                        elif jarak_ke_sl >= 50:
+                            saran_aktif = f"📉 Floating loss mencapai {int(jarak_ke_sl)}% dari toleransi. Pantau ketat, namun tetap patuhi batas SL Anda."
+                        else:
+                            saran_aktif = "📉 Koreksi wajar (Riak Pasar). Masih jauh dari batas Stop Loss. Hold sesuai rencana."
+
+                if progress_waktu >= 85 and abs(floating_rp) < (abs(jarak_tp) * 0.2):
+                    saran_aktif += f" ⏱️ Waktu hampir habis ({progress_waktu}%), harga cenderung stagnan. Pertimbangkan Time Stop (Keluar lebih cepat)."
+
+        jurnal_list.append({
+            'id': j_id, 'kode': ticker.replace('.JK', ''), 'mode': mode,
+            'entry': entry, 'tp': tp, 'sl': sl, 'status': status_baru,
+            'waktu': waktu, 'tenggat': tenggat, 'progress': progress_waktu,
+            'saran_aktif': saran_aktif, 'evaluasi': evaluasi_baru, 'harga_sekarang': harga_skrg
+        })
+
+    _, data_komoditas, berita, _ = get_cached_data()
+    return render_template('jurnal.html', jurnal=jurnal_list, komoditas=data_komoditas,
+                           berita=berita, waktu_update=get_waktu_update())
+
+
+@app.route('/simpan_jurnal', methods=['POST'])
+def simpan_jurnal():
+    kode = request.form.get('kode', '').upper().strip()
+    mode = request.form.get('mode', 'Manual (Custom)')
+    hari_durasi = int(request.form.get('hari_durasi', 14))
+
+    try:
+        entry = float(request.form.get('entry'))
+        tp = float(request.form.get('tp'))
+        sl = float(request.form.get('sl'))
+
+        now = datetime.utcnow() + timedelta(hours=7)
+        waktu = now.strftime("%Y-%m-%d %H:%M")
+        tenggat = (now + timedelta(days=hari_durasi)).strftime("%Y-%m-%d %H:%M")
+
+        db.tambah_jurnal(kode, mode, entry, tp, sl, waktu, tenggat)
+    except Exception as e:
+        logger.error("Error simpan jurnal: %s", e)
+
+    return redirect('/jurnal')
+
+
+@app.route('/hapus_jurnal/<int:j_id>')
+def hapus_jurnal(j_id):
+    db.hapus_jurnal(j_id)
+    return redirect('/jurnal')
+
+
 @app.route('/health')
 def health_check():
     """Health check endpoint for load balancers and monitoring."""
