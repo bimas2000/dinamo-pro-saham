@@ -77,21 +77,17 @@ jobs:
           print('Input sanitizer: all assertions passed')
           "
 
-      - name: Check Flask routes load
+      - name: Install test dependencies
+        run: pip install pytest pytest-flask
+
+      - name: Run pytest test suite
         env:
-          FLASK_SECRET_KEY: ci-test-secret
+          FLASK_SECRET_KEY: ci-test-secret-key-not-for-production
           FLASK_DEBUG: 'false'
-        run: |
-          python -c "
-          from app import app
-          client = app.test_client()
-          routes = ['/', '/screener', '/simulator', '/jurnal', '/health']
-          for route in routes:
-            resp = client.get(route)
-            assert resp.status_code in [200, 302], f'{route} returned {resp.status_code}'
-            print(f'OK {route} -> {resp.status_code}')
-          print('All routes OK')
-          "
+          USE_REDIS: 'false'
+          USE_TWELVEDATA_WS: 'false'
+          USE_FRED: 'false'
+        run: python -m pytest tests/ --tb=short -q
 
   docker:
     name: Docker Build Check
