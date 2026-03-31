@@ -1,2 +1,18 @@
 __pycache__/
 *.pyc
+*.pyo
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Production
+.env.production.local
+*.env.local
+dinamo_data/
+
+# Docker
+.dockerignore
+
+# Logs
+*.log
+gunicorn_error.log

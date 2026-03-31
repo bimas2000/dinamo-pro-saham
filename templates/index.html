@@ -1,18 +1,20 @@
+{% set current_page = 'dashboard' %}
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DINAMO Pro - Dashboard Analisis Saham</title>
-    <!-- Auto-refresh halaman setiap 3 menit (60 detik) -->
-    <meta http-equiv="refresh" content="60">
     <script src="https://unpkg.com/lightweight-charts@3.8.0/dist/lightweight-charts.standalone.production.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/peity@3.3.0/jquery.peity.min.js"></script>
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/design-tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}">
+
     <style>
         :root {
             --bg-color: #f0f2f5; --sidebar-color: #3b5998; --card-bg: #ffffff; 
@@ -123,7 +125,19 @@
         <a href="/portofolio" class="menu-item"><i class="fas fa-wallet"></i> Portofolio</a>
         <a href="/favorit" class="menu-item"><i class="fas fa-star"></i> Watchlist</a>
         <a href="/screener" class="menu-item"><i class="fas fa-filter"></i> Screener</a>
+        <a href="/jurnal" class="menu-item"><i class="fas fa-book"></i> Jurnal Evaluasi</a>
+        <a href="/simulator" class="menu-item"><i class="fas fa-flask"></i> Lab Trading</a>
         <div style="margin-top: auto; padding: 20px; font-size: 11px; color: rgba(255,255,255,0.4);">Sistem Analisa Terpadu BEI</div>
+        {% if current_user.is_authenticated %}
+        <div class="user-info" style="padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.1); margin-top: auto;">
+          <div style="font-size:12px; color: rgba(255,255,255,0.6); margin-bottom:4px;">Login sebagai</div>
+          <div style="font-size:14px; font-weight:600; color:white; margin-bottom:8px;">{{ current_user.username }}</div>
+          <a href="{{ url_for('auth.logout') }}"
+             style="display:block; padding:6px 12px; background:rgba(220,38,38,0.2); color:#fca5a5; border-radius:6px; text-decoration:none; font-size:12px; text-align:center;">
+            Logout
+          </a>
+        </div>
+        {% endif %}
     </div>
 
     <div class="main-content">
@@ -140,7 +154,7 @@
             </div>
 
             <!-- TOMBOL LONCENG NOTIFIKASI -->
-            <div class="notif-container">
+            <div class="notif-container" id="notif-container">
                 <div class="notif-btn" onclick="toggleNotif()">
                     <i class="fas fa-bell"></i>
                     <!-- Munculkan badge titik merah HANYA jika ada notifikasi -->
@@ -192,6 +206,7 @@
             </div>
             <div class="countdown-text">
                 <i class="fas fa-hourglass-half"></i> <span id="countdownLabel">Buka dalam:</span> <strong id="countdownTimer">00:00:00</strong>
+                &nbsp;&nbsp;|&nbsp;&nbsp;<i class="fas fa-sync-alt"></i> Update: <span id="last-update-time" style="font-weight:bold; color:var(--accent);">--:--:--</span>
             </div>
         </div>
 
@@ -398,6 +413,49 @@
         const inputElemen = document.getElementById('inputGlobal');
         const suggestionBox = document.getElementById('suggestionBox');
         inputElemen.addEventListener('input', function() { const ketikanUser = this.value.toUpperCase(); suggestionBox.innerHTML = ''; if (!ketikanUser) { suggestionBox.style.display = 'none'; return; } const hasilFilter = daftarSaham.filter(saham => saham.toUpperCase().includes(ketikanUser)); if (hasilFilter.length > 0) { suggestionBox.style.display = 'block'; hasilFilter.forEach(saham => { const divItem = document.createElement('div'); divItem.className = 'suggestion-item'; const regex = new RegExp(`(${ketikanUser})`, "gi"); divItem.innerHTML = saham.replace(regex, "<strong>$1</strong>"); divItem.onclick = function() { window.location.href = '/saham/' + saham; }; suggestionBox.appendChild(divItem); }); } else { suggestionBox.style.display = 'none'; } }); document.addEventListener('click', function(e) { if (e.target.id !== 'inputGlobal') suggestionBox.style.display = 'none'; }); function tekanEnter(e) { if(e.key === 'Enter') { let kode = inputElemen.value.trim(); if(kode !== "") window.location.href = '/saham/' + kode; } }
+    </script>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
+      <ul class="bottom-nav-items">
+        <li>
+          <a href="/" class="bottom-nav-item {% if current_page == 'dashboard' %}active{% endif %}">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="/screener" class="bottom-nav-item {% if current_page == 'screener' %}active{% endif %}">
+            <span class="nav-icon">🔍</span>
+            <span class="nav-label">Screener</span>
+          </a>
+        </li>
+        <li>
+          <a href="/portofolio" class="bottom-nav-item {% if current_page == 'portfolio' %}active{% endif %}">
+            <span class="nav-icon">💼</span>
+            <span class="nav-label">Portfolio</span>
+          </a>
+        </li>
+        <li>
+          <a href="/favorit" class="bottom-nav-item {% if current_page == 'favorit' %}active{% endif %}">
+            <span class="nav-icon">⭐</span>
+            <span class="nav-label">Favorit</span>
+          </a>
+        </li>
+        <li>
+          <a href="/sektor/Keuangan" class="bottom-nav-item {% if current_page == 'sektor' %}active{% endif %}">
+            <span class="nav-icon">🏭</span>
+            <span class="nav-label">Sektor</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <script src="{{ url_for('static', filename='js/formatter.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/poller.js') }}"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        DINAMOPoller.init({ intervalMs: 60000 });
+      });
     </script>
 </body>
 </html>

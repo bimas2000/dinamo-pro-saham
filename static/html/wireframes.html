@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DINAMO Pro — Design System &amp; Wireframes</title>
+<link rel="stylesheet" href="../css/design-tokens.css">
+<link rel="stylesheet" href="../css/components.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: var(--font-family-base);
+    background: var(--color-bg-page);
+    color: var(--color-text-primary);
+    margin: 0;
+    padding: var(--sp-6);
+  }
+  .ds-header {
+    background: var(--color-sidebar);
+    color: white;
+    padding: var(--sp-6);
+    border-radius: var(--radius-2xl);
+    margin-bottom: var(--sp-6);
+  }
+  .ds-header h1 { margin: 0 0 4px 0; font-size: var(--font-size-price); font-weight: var(--font-weight-bold); }
+  .ds-header p  { margin: 0; opacity: 0.7; font-size: var(--font-size-xl); }
+  .ds-header .badge { display: inline-block; background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: var(--radius-full); font-size: var(--font-size-md); margin-top: 10px; }
+
+  .section {
+    background: white;
+    border-radius: var(--radius-2xl);
+    padding: var(--sp-6);
+    margin-bottom: var(--sp-6);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--color-border);
+  }
+  .section-title {
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-bold);
+    margin: 0 0 var(--sp-5) 0;
+    padding-bottom: var(--sp-3);
+    border-bottom: 3px solid var(--color-primary);
+    color: var(--color-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-subtitle {
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+    margin: 0 0 var(--sp-4) 0;
+  }
+  .component-row  { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; margin-bottom: var(--sp-4); }
+  .component-col  { display: flex; flex-direction: column; gap: var(--sp-2); }
+  .label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-medium);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: var(--sp-2);
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--sp-4); }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: var(--sp-4); }
+  .token-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--color-border-subtle); }
+  .token-row:last-child { border-bottom: none; }
+  .token-name { font-size: var(--font-size-md); font-family: monospace; color: var(--color-indigo); flex: 1; }
+  .token-value { font-size: var(--font-size-md); color: var(--color-text-secondary); }
+  .color-swatch {
+    width: 56px; height: 56px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-end;
+    padding: 4px; font-size: 9px;
+    color: rgba(0,0,0,0.5); overflow: hidden;
+    flex-shrink: 0;
+  }
+  .color-group { display: flex; flex-direction: column; gap: 8px; }
+  .color-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .color-item { text-align: center; }
+  .color-item .swatch { width: 60px; height: 40px; border-radius: var(--radius-xs); border: 1px solid var(--color-border); }
+  .color-item .name { font-size: 9px; color: var(--color-text-muted); margin-top: 3px; }
+  .divider { border: none; border-top: 1px dashed var(--color-border); margin: var(--sp-4) 0; }
+  .code-block { background: var(--color-gray-950); color: #a5f3fc; padding: 12px 16px; border-radius: var(--radius-sm); font-family: monospace; font-size: 13px; margin: 8px 0; overflow-x: auto; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: var(--radius-full); font-size: 10px; font-weight: 600; background: var(--color-indigo-bg); color: var(--color-indigo); margin-left: 8px; }
+  .tag.new { background: var(--color-profit-bg); color: var(--color-profit); }
+  .demo-phone {
+    border: 8px solid var(--color-gray-900);
+    border-radius: 32px;
+    overflow: hidden;
+    width: 375px;
+    margin: 0 auto;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+  .demo-phone-screen { min-height: 400px; background: var(--color-bg-page); position: relative; }
+  .demo-phone-status { background: var(--color-gray-950); color: white; font-size: 11px; padding: 6px 16px; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="ds-header">
+  <h1>DINAMO Pro — Design System</h1>
+  <p>Handoff Document untuk Frontend Engineer</p>
+  <div class="badge">Week 1, Sprint 1 &amp; Sprint 2 | v1.0.0 | 28 March 2026</div>
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<div class="section">
+  <div class="section-title"><i class="fas fa-list"></i> Daftar Isi</div>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: var(--font-size-lg);">
+    <a href="#colors" style="color: var(--color-primary); text-decoration:none;">1. Color Palette</a>
+    <a href="#typography" style="color: var(--color-primary); text-decoration:none;">2. Typography Scale</a>
+    <a href="#spacing" style="color: var(--color-primary); text-decoration:none;">3. Spacing &amp; Radius</a>
+    <a href="#price" style="color: var(--color-primary); text-decoration:none;">4. Price Display Components</a>
+    <a href="#signals" style="color: var(--color-primary); text-decoration:none;">5. Signal Badges</a>
+    <a href="#notifications" style="color: var(--color-primary); text-decoration:none;">6. Notification System</a>
+    <a href="#skeletons" style="color: var(--color-primary); text-decoration:none;">7. Skeleton Loading</a>
+    <a href="#empty" style="color: var(--color-primary); text-decoration:none;">8. Empty States</a>
+    <a href="#charts" style="color: var(--color-primary); text-decoration:none;">9. Chart Controls</a>
+    <a href="#mobile" style="color: var(--color-primary); text-decoration:none;">10. Mobile Bottom Nav</a>
+    <a href="#rsi" style="color: var(--color-primary); text-decoration:none;">11. RSI Bar Component</a>
+    <a href="#tokens" style="color: var(--color-primary); text-decoration:none;">12. Token Reference</a>
+  </div>
+</div>
+
+<!-- ===================== COLOR PALETTE ===================== -->
+<div class="section" id="colors">
+  <div class="section-title"><i class="fas fa-palette"></i> 1. Color Palette</div>
+  <p class="section-subtitle">Semua warna bersumber dari audit template aktual. Tidak ada warna baru yang ditambahkan.</p>
+
+  <div class="label">Brand / Primary — Sumber: --accent: #1877f2 (semua 6 template)</div>
+  <div class="color-row" style="margin-bottom: var(--sp-5)">
+    <div class="color-item"><div class="swatch" style="background:#1877f2"></div><div class="name">#1877f2<br>--color-primary</div></div>
+    <div class="color-item"><div class="swatch" style="background:#3b82f6"></div><div class="name">#3b82f6<br>light</div></div>
+    <div class="color-item"><div class="swatch" style="background:#1558c0"></div><div class="name">#1558c0<br>dark</div></div>
+    <div class="color-item"><div class="swatch" style="background:#eef2ff"></div><div class="name">#eef2ff<br>bg</div></div>
+    <div class="color-item"><div class="swatch" style="background:#3b5998"></div><div class="name">#3b5998<br>sidebar</div></div>
+  </div>
+
+  <div class="label">Profit (Gain / Buy) — Sumber: --green: #31a24c (semua 6 template)</div>
+  <div class="color-row" style="margin-bottom: var(--sp-5)">
+    <div class="color-item"><div class="swatch" style="background:#31a24c"></div><div class="name">#31a24c<br>--color-profit</div></div>
+    <div class="color-item"><div class="swatch" style="background:#dcfce7"></div><div class="name">#dcfce7<br>profit-bg</div></div>
+    <div class="color-item"><div class="swatch" style="background:#bbf7d0"></div><div class="name">#bbf7d0<br>profit-border</div></div>
+    <div class="color-item"><div class="swatch" style="background:#15803d"></div><div class="name">#15803d<br>profit-dark</div></div>
+  </div>
+
+  <div class="label">Loss (Decline / Sell) — Sumber: --red: #e41e3f (semua 6 template)</div>
+  <div class="color-row" style="margin-bottom: var(--sp-5)">
+    <div class="color-item"><div class="swatch" style="background:#e41e3f"></div><div class="name">#e41e3f<br>--color-loss</div></div>
+    <div class="color-item"><div class="swatch" style="background:#fee2e2"></div><div class="name">#fee2e2<br>loss-bg</div></div>
+    <div class="color-item"><div class="swatch" style="background:#fecaca"></div><div class="name">#fecaca<br>loss-border</div></div>
+    <div class="color-item"><div class="swatch" style="background:#b91c1c"></div><div class="name">#b91c1c<br>loss-dark</div></div>
+  </div>
+
+  <div class="label">Warning / Caution — Sumber: --orange: #f59e0b (index.html); --fbbf24 (detail.html)</div>
+  <div class="color-row" style="margin-bottom: var(--sp-5)">
+    <div class="color-item"><div class="swatch" style="background:#f59e0b"></div><div class="name">#f59e0b<br>--color-warning</div></div>
+    <div class="color-item"><div class="swatch" style="background:#fbbf24"></div><div class="name">#fbbf24<br>warning-light</div></div>
+    <div class="color-item"><div class="swatch" style="background:#fef3c7"></div><div class="name">#fef3c7<br>warning-bg</div></div>
+    <div class="color-item"><div class="swatch" style="background:#fde68a"></div><div class="name">#fde68a<br>warning-border</div></div>
+    <div class="color-item"><div class="swatch" style="background:#92400e"></div><div class="name">#92400e<br>warning-text</div></div>
+  </div>
+
+  <div class="label">Indigo / AI System — Sumber: portofolio.html, favorit.html, sektor.html (ad-hoc)</div>
+  <div class="color-row" style="margin-bottom: var(--sp-5)">
+    <div class="color-item"><div class="swatch" style="background:#4f46e5"></div><div class="name">#4f46e5<br>--color-indigo</div></div>
+    <div class="color-item"><div class="swatch" style="background:#4338ca"></div><div class="name">#4338ca<br>indigo-dark</div></div>
+    <div class="color-item"><div class="swatch" style="background:#eef2ff"></div><div class="name">#eef2ff<br>indigo-bg</div></div>
+    <div class="color-item"><div class="swatch" style="background:#c7d2fe"></div><div class="name">#c7d2fe<br>indigo-border</div></div>
+    <div class="color-item"><div class="swatch" style="background:#3730a3"></div><div class="name">#3730a3<br>indigo-text</div></div>
+  </div>
+
+  <div class="label">Neutral Grays — Sumber: semua 6 template</div>
+  <div class="color-row">
+    <div class="color-item"><div class="swatch" style="background:#f8fafc"></div><div class="name">#f8fafc<br>gray-50</div></div>
+    <div class="color-item"><div class="swatch" style="background:#f8f9fa"></div><div class="name">#f8f9fa<br>gray-100</div></div>
+    <div class="color-item"><div class="swatch" style="background:#f0f2f5"></div><div class="name">#f0f2f5<br>bg-page</div></div>
+    <div class="color-item"><div class="swatch" style="background:#e5e7eb"></div><div class="name">#e5e7eb<br>border</div></div>
+    <div class="color-item"><div class="swatch" style="background:#d1d5db"></div><div class="name">#d1d5db<br>border-strong</div></div>
+    <div class="color-item"><div class="swatch" style="background:#9ca3af"></div><div class="name">#9ca3af<br>gray-500</div></div>
+    <div class="color-item"><div class="swatch" style="background:#65676b"></div><div class="name">#65676b<br>text-muted</div></div>
+    <div class="color-item"><div class="swatch" style="background:#1c1e21"></div><div class="name">#1c1e21<br>text-main</div></div>
+  </div>
+</div>
+
+<!-- ===================== TYPOGRAPHY ===================== -->
+<div class="section" id="typography">
+  <div class="section-title"><i class="fas fa-font"></i> 2. Typography Scale</div>
+  <p class="section-subtitle">Font: Inter (Google Fonts) — wajib diload di semua template.</p>
+
+  <div style="display: flex; flex-direction: column; gap: 12px;">
+    <div class="token-row"><span style="font-size:38px; font-weight:800; color: var(--color-text-primary);">38px Display</span><span class="token-name">--font-size-display</span><span class="token-value">IHSG main value</span></div>
+    <div class="token-row"><span style="font-size:32px; font-weight:800; color: var(--color-text-primary);">32px Price</span><span class="token-name">--font-size-price</span><span class="token-value">Harga saham utama</span></div>
+    <div class="token-row"><span style="font-size:26px; font-weight:700;">26px H2</span><span class="token-name">--font-size-5xl</span><span class="token-value">Page headings</span></div>
+    <div class="token-row"><span style="font-size:24px; font-weight:800;">24px Brand</span><span class="token-name">--font-size-4xl</span><span class="token-value">Brand, sum-val</span></div>
+    <div class="token-row"><span style="font-size:20px; font-weight:600;">20px H3</span><span class="token-name">--font-size-3xl</span><span class="token-value">Modal title, time-box</span></div>
+    <div class="token-row"><span style="font-size:16px; font-weight:700;">16px Link Saham</span><span class="token-name">--font-size-2xl</span><span class="token-value">link-saham, feature h4</span></div>
+    <div class="token-row"><span style="font-size:15px; font-weight:600;">15px Section Title</span><span class="token-name">--font-size-xl</span><span class="token-value">section-title, menu-item</span></div>
+    <div class="token-row"><span style="font-size:14px;">14px Body Default</span><span class="token-name">--font-size-lg</span><span class="token-value">Body text, td cells</span></div>
+    <div class="token-row"><span style="font-size:13px;">13px Secondary</span><span class="token-name">--font-size-md</span><span class="token-value">news-title, mini-text, btn-filter</span></div>
+    <div class="token-row"><span style="font-size:12px;">12px Small Label</span><span class="token-name">--font-size-base</span><span class="token-value">vol-text, rsi-text, th labels</span></div>
+    <div class="token-row"><span style="font-size:11px;">11px Micro Label</span><span class="token-name">--font-size-sm</span><span class="token-value">news-time, th font-size, footer</span></div>
+    <div class="token-row"><span style="font-size:10px;">10px Badge</span><span class="token-name">--font-size-xs</span><span class="token-value">spike-badge, notif-badge</span></div>
+  </div>
+</div>
+
+<!-- ===================== SPACING & RADIUS ===================== -->
+<div class="section" id="spacing">
+  <div class="section-title"><i class="fas fa-ruler"></i> 3. Spacing &amp; Border Radius</div>
+
+  <div class="grid-2">
+    <div>
+      <div class="label">Spacing Tokens (Canonical 8px Grid)</div>
+      <div class="token-row"><div style="width:4px; height:4px; background:var(--color-primary)"></div><span class="token-name">--sp-1</span><span class="token-value">4px</span></div>
+      <div class="token-row"><div style="width:8px; height:8px; background:var(--color-primary)"></div><span class="token-name">--sp-2</span><span class="token-value">8px</span></div>
+      <div class="token-row"><div style="width:12px; height:12px; background:var(--color-primary)"></div><span class="token-name">--sp-3</span><span class="token-value">12px</span></div>
+      <div class="token-row"><div style="width:16px; height:16px; background:var(--color-primary)"></div><span class="token-name">--sp-4</span><span class="token-value">16px</span></div>
+      <div class="token-row"><div style="width:20px; height:20px; background:var(--color-primary)"></div><span class="token-name">--sp-5</span><span class="token-value">20px</span></div>
+      <div class="token-row"><div style="width:24px; height:24px; background:var(--color-primary)"></div><span class="token-name">--sp-6</span><span class="token-value">24px</span></div>
+      <div class="token-row"><div style="width:32px; height:32px; background:var(--color-primary)"></div><span class="token-name">--sp-8</span><span class="token-value">32px</span></div>
+    </div>
+    <div>
+      <div class="label">Border Radius Tokens</div>
+      <div class="token-row"><div style="width:40px;height:40px;background:var(--color-primary-bg);border:2px solid var(--color-primary);border-radius:4px"></div><span class="token-name">--radius-xs</span><span class="token-value">4px — spike-badge</span></div>
+      <div class="token-row"><div style="width:40px;height:40px;background:var(--color-primary-bg);border:2px solid var(--color-primary);border-radius:6px"></div><span class="token-name">--radius-sm</span><span class="token-value">6px — btn, rekom-box</span></div>
+      <div class="token-row"><div style="width:40px;height:40px;background:var(--color-primary-bg);border:2px solid var(--color-primary);border-radius:8px"></div><span class="token-name">--radius-md</span><span class="token-value">8px — kamus-box</span></div>
+      <div class="token-row"><div style="width:40px;height:40px;background:var(--color-primary-bg);border:2px solid var(--color-primary);border-radius:10px"></div><span class="token-name">--radius-lg</span><span class="token-value">10px — analysis-card</span></div>
+      <div class="token-row"><div style="width:40px;height:40px;background:var(--color-primary-bg);border:2px solid var(--color-primary);border-radius:12px"></div><span class="token-name">--radius-xl</span><span class="token-value">12px — .card, sector-card</span></div>
+      <div class="token-row"><div style="width:40px;height:40px;background:var(--color-primary-bg);border:2px solid var(--color-primary);border-radius:16px"></div><span class="token-name">--radius-2xl</span><span class="token-value">16px — ihsg-card</span></div>
+      <div class="token-row"><div style="width:40px;height:40px;background:var(--color-primary-bg);border:2px solid var(--color-primary);border-radius:9999px"></div><span class="token-name">--radius-full</span><span class="token-value">pill — status-badge</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PRICE DISPLAY ===================== -->
+<div class="section" id="price">
+  <div class="section-title"><i class="fas fa-dollar-sign"></i> 4. Price Display Components</div>
+  <div class="component-row">
+    <div class="component-col">
+      <div class="label">Main Price (32px, fw:800)</div>
+      <span class="price-display">Rp 9.450</span>
+    </div>
+    <div class="component-col">
+      <div class="label">IHSG Display (38px, fw:800)</div>
+      <span class="price-display-lg">7.284,56</span>
+    </div>
+    <div class="component-col">
+      <div class="label">Change Up</div>
+      <span class="price-change up">▲ +2,45%</span>
+    </div>
+    <div class="component-col">
+      <div class="label">Change Down</div>
+      <span class="price-change down">▼ -1,23%</span>
+    </div>
+    <div class="component-col">
+      <div class="label">Change Flat</div>
+      <span class="price-change flat">0,00%</span>
+    </div>
+  </div>
+  <hr class="divider">
+  <div class="label">Inline (Table Context)</div>
+  <div class="component-row">
+    <div style="font-weight:800; font-size:15px;">Rp 9.450</div>
+    <div class="naik" style="font-weight:700; font-size:13px;">▲ +2,45%</div>
+    <span style="margin: 0 16px; color: var(--color-border)">|</span>
+    <div style="font-weight:800; font-size:15px;">Rp 4.200</div>
+    <div class="turun" style="font-weight:700; font-size:13px;">▼ -1,23%</div>
+  </div>
+  <div class="code-block">
+&lt;span class="price-display"&gt;Rp 9.450&lt;/span&gt;
+&lt;span class="price-change up"&gt;▲ +2,45%&lt;/span&gt;
+&lt;span class="price-change down"&gt;▼ -1,23%&lt;/span&gt;
+
+/* Inline table variant */
+&lt;div class="naik"&gt;▲ +2,45%&lt;/div&gt;
+&lt;div class="turun"&gt;▼ -1,23%&lt;/div&gt;</div>
+</div>
+
+<!-- ===================== SIGNAL BADGES ===================== -->
+<div class="section" id="signals">
+  <div class="section-title"><i class="fas fa-tag"></i> 5. Signal Badges &amp; Recommendation</div>
+  <p class="section-subtitle">Digunakan di favorit.html, screener.html, sektor.html (.rekom) dan portofolio.html (.tindakan-badge).</p>
+
+  <div class="label">Rekomendasi (.rekom class) — style dari template aktual</div>
+  <div class="component-row">
+    <span class="rekom beli">Beli</span>
+    <span class="rekom strong-beli">Strong Beli</span>
+    <span class="rekom tahan">Tahan</span>
+    <span class="rekom wait">Wait &amp; See</span>
+    <span class="rekom jual">Jual</span>
+    <span class="rekom strong-jual">Strong Jual</span>
+  </div>
+
+  <hr class="divider">
+
+  <div class="label">Signal Badge — Extended (dengan border, untuk area highlight)</div>
+  <div class="component-row">
+    <span class="signal-badge strong-buy">&#x1F525; Strong Beli</span>
+    <span class="signal-badge buy">&#x2191; Beli</span>
+    <span class="signal-badge hold">&#x2192; Tahan</span>
+    <span class="signal-badge wait">&#x23F3; Wait &amp; See</span>
+    <span class="signal-badge sell">&#x2193; Jual</span>
+    <span class="signal-badge strong-sell">&#x1F534; Strong Jual</span>
+  </div>
+
+  <hr class="divider">
+
+  <div class="label">Tindakan Badge (Portofolio .tindakan-badge)</div>
+  <div class="component-row">
+    <span class="tindakan-badge cuan">Kawal Cuan</span>
+    <span class="tindakan-badge wait">Wait &amp; See</span>
+    <span class="tindakan-badge jual">Cutloss!</span>
+  </div>
+
+  <hr class="divider">
+
+  <div class="label">Volume Anomaly (.spike-badge) — dengan pulse animation</div>
+  <div class="component-row">
+    <div class="spike-badge"><i class="fas fa-fire"></i> ANOMALI</div>
+    <span style="font-size:13px; color:var(--color-text-secondary); margin-left: 12px;">Muncul saat vol_spike_pct &ge; 200%</span>
+  </div>
+
+  <hr class="divider">
+
+  <div class="label">Market Status Badge (.status-badge)</div>
+  <div class="component-row">
+    <div class="status-badge status-open"><i class="fas fa-circle"></i> Pasar Buka</div>
+    <div class="status-badge status-break"><i class="fas fa-circle"></i> Pasar Istirahat</div>
+    <div class="status-badge status-closed"><i class="fas fa-circle"></i> Pasar Tutup</div>
+  </div>
+</div>
+
+<!-- ===================== NOTIFICATIONS ===================== -->
+<div class="section" id="notifications">
+  <div class="section-title"><i class="fas fa-bell"></i> 6. Notification Priority Hierarchy</div>
+  <p class="section-subtitle">Urutan tampil: Danger (teratas) → Success → Info (terbawah). Source: index.html notif system.</p>
+
+  <div style="max-width: 600px;">
+    <div class="notif-item danger" style="border-left: 4px solid var(--color-loss); padding: 15px 20px; background: var(--color-loss-bg); border-radius: 8px; margin-bottom: 8px; display:flex; gap:15px;">
+      <div class="notif-icon-wrap" style="background: rgba(228,30,63,0.1); color: var(--color-loss);">&#x26A0;&#xFE0F;</div>
+      <div class="notif-text"><h4 style="color:#1c1e21; margin:0 0 4px 0; font-size:13px;">BBRI — Harga Tembus Support</h4><p style="margin:0; font-size:12px; color:#65676b;">Harga Rp 4.200 di bawah BB Bawah (Rp 4.380). Waspadai penurunan lebih lanjut.</p></div>
+    </div>
+    <div class="notif-item success" style="border-left: 4px solid var(--color-profit); padding: 15px 20px; background: var(--color-profit-bg); border-radius: 8px; margin-bottom: 8px; display:flex; gap:15px;">
+      <div class="notif-icon-wrap" style="background: rgba(49,162,76,0.1); color: var(--color-profit);">&#x1F4C8;</div>
+      <div class="notif-text"><h4 style="color:#1c1e21; margin:0 0 4px 0; font-size:13px;">BBCA — Sinyal Beli Terdeteksi</h4><p style="margin:0; font-size:12px; color:#65676b;">MACD Golden Cross terkonfirmasi. Harga di atas SMA20.</p></div>
+    </div>
+    <div class="notif-item info" style="border-left: 4px solid var(--color-indigo); padding: 15px 20px; background: var(--color-indigo-bg); border-radius: 8px; margin-bottom: 8px; display:flex; gap:15px;">
+      <div class="notif-icon-wrap" style="background: rgba(79,70,229,0.1); color: var(--color-indigo);">&#x1F441;&#xFE0F;</div>
+      <div class="notif-text"><h4 style="color:#1c1e21; margin:0 0 4px 0; font-size:13px;">TLKM — Volume Anomali 342%</h4><p style="margin:0; font-size:12px; color:#65676b;">Volume hari ini 342% di atas rata-rata 20 hari. Potensi akumulasi bandar.</p></div>
+    </div>
+    <div style="padding: 30px; text-align: center; color: var(--color-text-muted); font-size: 13px; border: 1px dashed var(--color-border); border-radius: 8px;">
+      <i class="fas fa-mug-hot" style="font-size: 24px; margin-bottom: 10px; display: block; color: #cbd5e1;"></i>
+      Saat ini pasar sedang tenang.<br>Tidak ada alert untuk Portofolio atau Watchlist Anda.
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SKELETON ===================== -->
+<div class="section" id="skeletons">
+  <div class="section-title"><i class="fas fa-spinner"></i> 7. Skeleton Loading States</div>
+  <p class="section-subtitle">Digunakan saat data sedang di-fetch. Shimmer animation dengan gradient dari gray-100 ke gray-200.</p>
+
+  <div class="grid-2">
+    <div>
+      <div class="label">Card Skeleton</div>
+      <div style="padding: 20px; border: 1px solid var(--color-border); border-radius: var(--radius-xl);">
+        <div class="skeleton skeleton-title"></div>
+        <div class="skeleton skeleton-text" style="width: 80%"></div>
+        <div class="skeleton skeleton-text" style="width: 60%"></div>
+        <div class="skeleton skeleton-text" style="width: 75%"></div>
+        <div class="skeleton skeleton-text" style="width: 50%"></div>
+      </div>
+    </div>
+    <div>
+      <div class="label">Chart Skeleton (300px)</div>
+      <div class="skeleton" style="height: 200px; border-radius: var(--radius-xl);"></div>
+      <div style="margin-top: 12px; display:flex; gap:8px;">
+        <div class="skeleton skeleton-text" style="width: 40px; height: 28px;"></div>
+        <div class="skeleton skeleton-text" style="width: 40px; height: 28px;"></div>
+        <div class="skeleton skeleton-text" style="width: 40px; height: 28px;"></div>
+        <div class="skeleton skeleton-text" style="width: 40px; height: 28px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== EMPTY STATES ===================== -->
+<div class="section" id="empty">
+  <div class="section-title"><i class="fas fa-folder-open"></i> 8. Empty States</div>
+  <div class="grid-2">
+    <div style="border: 1px dashed var(--color-border); border-radius: var(--radius-xl);">
+      <div class="empty-state">
+        <div class="empty-state-icon"><i class="fas fa-star"></i></div>
+        <div class="empty-state-title">Watchlist Kosong</div>
+        <div class="empty-state-desc">Tambahkan saham ke Watchlist untuk memantau pergerakan dengan mudah.</div>
+        <a href="#" class="empty-state-action">Cari Saham Sekarang</a>
+      </div>
+    </div>
+    <div style="border: 1px dashed var(--color-border); border-radius: var(--radius-xl);">
+      <div class="empty-state">
+        <div class="empty-state-icon"><i class="fas fa-wallet"></i></div>
+        <div class="empty-state-title">Portfolio Kosong</div>
+        <div class="empty-state-desc">Mulai catat transaksi beli pertama Anda untuk melacak performa investasi.</div>
+        <a href="#" class="empty-state-action">Tambah Muatan</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CHART CONTROLS ===================== -->
+<div class="section" id="charts">
+  <div class="section-title"><i class="fas fa-chart-candlestick"></i> 9. Chart Controls</div>
+  <p class="section-subtitle">Source: detail.html — chart-toolbar, btn-tool. Pada mobile (&le;640px), segmented diganti dropdown.</p>
+
+  <div class="label">Desktop — Chart Toolbar (detail.html exact replica)</div>
+  <div class="chart-toolbar">
+    <div class="toolbar-group">
+      <button class="btn-tool active" id="btn-candle">Candlestick</button>
+      <button class="btn-tool" id="btn-line">Line</button>
+    </div>
+    <div class="toolbar-group">
+      <span style="font-size: 11px; color: #999; font-weight: bold; margin-right: 5px;">DATA:</span>
+      <a href="#" class="btn-tool">1m</a>
+      <a href="#" class="btn-tool">5m</a>
+      <a href="#" class="btn-tool">15m</a>
+      <a href="#" class="btn-tool active">1 Hari</a>
+      <a href="#" class="btn-tool" style="border-left: 2px solid #e5e7eb; padding-left: 15px;">1 Mgg</a>
+      <a href="#" class="btn-tool">1 Bln</a>
+      <a href="#" class="btn-tool">3 Bln</a>
+    </div>
+    <div class="toolbar-group">
+      <span style="font-size: 11px; color: #999; font-weight: bold; margin-right: 5px;">ZOOM:</span>
+      <button class="btn-tool">1 Mgg</button>
+      <button class="btn-tool">1 Bln</button>
+      <button class="btn-tool active">3 Bln</button>
+      <button class="btn-tool">6 Bln</button>
+      <button class="btn-tool">1 Thn</button>
+      <button class="btn-tool">Semua</button>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="label">Segmented Control Variant (Design System)</div>
+  <div class="segmented-control">
+    <button>1m</button><button>5m</button><button>15m</button>
+    <button class="active">1D</button><button>1W</button><button>1M</button><button>3M</button>
+  </div>
+
+  <br><br>
+  <div class="label">Mobile Dropdown (tampil di &le;640px)</div>
+  <select class="timeframe-select-mobile" style="display:block">
+    <option>1 Menit</option><option>5 Menit</option><option>15 Menit</option>
+    <option selected>1 Hari</option><option>1 Minggu</option><option>1 Bulan</option><option>3 Bulan</option>
+  </select>
+
+  <hr class="divider">
+
+  <div class="label">Chart Container Placeholder</div>
+  <div class="chart-container" style="display:flex; align-items:center; justify-content:center; background: var(--color-bg-page);">
+    <div style="text-align:center; color: var(--color-text-muted);">
+      <i class="fas fa-chart-area" style="font-size:40px; margin-bottom:10px; display:block;"></i>
+      <div style="font-size:13px;">LightweightCharts akan dirender di sini<br>#tvchart — 450px (Desktop) / 280px (Mobile)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== RSI BAR ===================== -->
+<div class="section" id="rsi">
+  <div class="section-title"><i class="fas fa-thermometer-half"></i> 11. RSI Bar Component</div>
+  <p class="section-subtitle">Source: favorit.html, screener.html, sektor.html — .rsi-container, .rsi-bar</p>
+
+  <div class="component-row">
+    <div class="component-col">
+      <div class="label">Oversold — RSI &lt; 30 (Hijau)</div>
+      <div class="rsi-text naik">RSI 24,5</div>
+      <div class="rsi-container">
+        <div class="rsi-bar oversold" style="width: 24.5%"></div>
+      </div>
+    </div>
+    <div class="component-col">
+      <div class="label">Neutral — RSI 30–70 (Biru)</div>
+      <div class="rsi-text" style="color:var(--color-primary)">RSI 55,0</div>
+      <div class="rsi-container">
+        <div class="rsi-bar neutral" style="width: 55%"></div>
+      </div>
+    </div>
+    <div class="component-col">
+      <div class="label">Overbought — RSI &gt; 70 (Merah)</div>
+      <div class="rsi-text turun">RSI 78,3</div>
+      <div class="rsi-container">
+        <div class="rsi-bar overbought" style="width: 78.3%"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MOBILE BOTTOM NAV ===================== -->
+<div class="section" id="mobile">
+  <div class="section-title"><i class="fas fa-mobile-alt"></i> 10. Mobile Bottom Navigation</div>
+  <p class="section-subtitle">Tampil di &le;768px. Menggantikan sidebar kiri. Sidebar disembunyikan (display:none) pada mobile.</p>
+
+  <div style="background: var(--color-gray-950); border-radius: var(--radius-lg); padding: 12px 16px; color: white; font-size: var(--font-size-lg); margin-bottom: var(--sp-4);">
+    <i class="fas fa-info-circle" style="color:#60a5fa; margin-right:8px;"></i>
+    Resize browser ke &lt;768px untuk melihat live bottom nav di bagian bawah halaman ini.
+  </div>
+
+  <!-- Static wireframe preview -->
+  <div class="demo-phone">
+    <div class="demo-phone-status">
+      <span>9:41</span>
+      <span><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></span>
+    </div>
+    <div class="demo-phone-screen">
+      <div style="padding:16px; display:flex; flex-direction:column; gap:12px;">
+        <div class="skeleton skeleton-title"></div>
+        <div class="skeleton skeleton-card"></div>
+        <div class="skeleton skeleton-text" style="width:60%"></div>
+        <div class="skeleton skeleton-text" style="width:80%"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="skeleton" style="height:70px; border-radius:8px;"></div>
+          <div class="skeleton" style="height:70px; border-radius:8px;"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Bottom nav preview -->
+    <nav style="display:flex; height:60px; background:white; border-top: 1px solid #e5e7eb;">
+      <a href="#" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-decoration:none; color:var(--color-primary); font-size:10px; font-weight:600;">
+        <span style="font-size:20px;">&#x1F3E0;</span><span>Dashboard</span>
+      </a>
+      <a href="#" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-decoration:none; color:#65676b; font-size:10px;">
+        <span style="font-size:20px;">&#x1F50D;</span><span>Screener</span>
+      </a>
+      <a href="#" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-decoration:none; color:#65676b; font-size:10px;">
+        <span style="font-size:20px;">&#x1F4BC;</span><span>Portfolio</span>
+      </a>
+      <a href="#" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-decoration:none; color:#65676b; font-size:10px;">
+        <span style="font-size:20px;">&#x2B50;</span><span>Favorit</span>
+      </a>
+      <a href="#" style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-decoration:none; color:#65676b; font-size:10px;">
+        <span style="font-size:20px;">&#x1F3ED;</span><span>Sektor</span>
+      </a>
+    </nav>
+  </div>
+
+  <div style="text-align:center; font-size:11px; color:var(--color-text-muted); margin-top:12px;">
+    Tab: Dashboard | Screener | Portfolio | Favorit | Sektor — 5 tab utama
+  </div>
+</div>
+
+<!-- ===================== TOKEN REFERENCE ===================== -->
+<div class="section" id="tokens">
+  <div class="section-title"><i class="fas fa-code"></i> 12. Token Reference — Cara Penggunaan</div>
+  <p class="section-subtitle">Cara inject ke template Jinja2:</p>
+
+  <div class="code-block">
+&lt;!-- Tambahkan di dalam &lt;head&gt;, setelah Google Fonts --&gt;
+&lt;link rel="stylesheet" href="{{ url_for('static', filename='css/design-tokens.css') }}"&gt;
+&lt;link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}"&gt;
+&lt;link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}"&gt;</div>
+
+  <p class="section-subtitle" style="margin-top: 16px;">Cara menggunakan token di CSS baru:</p>
+  <div class="code-block">
+/* BENAR — gunakan token */
+.my-element {
+  color: var(--color-profit);
+  background: var(--color-profit-bg);
+  border-radius: var(--radius-xl);
+  padding: var(--sp-4);
+  font-size: var(--font-size-lg);
+}
+
+/* SALAH — jangan hardcode lagi */
+.my-element {
+  color: #31a24c;         /* ← hardcode */
+  border-radius: 12px;    /* ← hardcode */
+}</div>
+
+  <p class="section-subtitle" style="margin-top: 16px;">Layout tokens penting:</p>
+  <div class="token-row"><span class="token-name">--sidebar-width</span><span class="token-value">220px — .sidebar di semua template</span></div>
+  <div class="token-row"><span class="token-name">--right-sidebar-width</span><span class="token-value">300px — .right-sidebar</span></div>
+  <div class="token-row"><span class="token-name">--chart-height</span><span class="token-value">450px — #tvchart di detail.html</span></div>
+  <div class="token-row"><span class="token-name">--chart-height-ihsg</span><span class="token-value">300px — #ihsg-chart di index.html</span></div>
+  <div class="token-row"><span class="token-name">--chart-height-mobile</span><span class="token-value">280px — responsive override</span></div>
+  <div class="token-row"><span class="token-name">--z-dropdown</span><span class="token-value">999 — .autocomplete-suggestions</span></div>
+  <div class="token-row"><span class="token-name">--z-modal</span><span class="token-value">9999 — #modalInfo</span></div>
+</div>
+
+<!-- NOTIFICATION HIERARCHY v2 -->
+<div class="section">
+  <div class="section-title">Notification System v2 — Priority Hierarchy</div>
+  <p style="font-size:var(--font-size-sm);color:var(--color-text-secondary);margin-bottom:var(--space-4)">
+    Danger selalu tampil pertama. Setiap notif punya badge, gradien, dan animasi masuk berbeda.
+  </p>
+  <div class="notif-container">
+    <div class="notif-item danger">
+      <span class="notif-icon">⚠️</span>
+      <div style="flex:1">
+        <div class="notif-title">BBRI — Harga Tembus Support BB Bawah</div>
+        <div class="notif-body">Harga Rp 4.200 berada di bawah BB Bawah Rp 4.380. Risiko penurunan lebih lanjut.</div>
+        <div class="notif-meta">
+          <span class="notif-ticker">BBRI</span>
+          <span class="notif-time">09:45 WIB</span>
+        </div>
+      </div>
+    </div>
+    <div class="notif-item success">
+      <span class="notif-icon">📈</span>
+      <div style="flex:1">
+        <div class="notif-title">BBCA — MACD Golden Cross Terkonfirmasi</div>
+        <div class="notif-body">RSI 28 + harga menyentuh BB Bawah. Strong Buy Signal.</div>
+        <div class="notif-meta">
+          <span class="notif-ticker">BBCA</span>
+          <span class="notif-time">10:12 WIB</span>
+        </div>
+      </div>
+    </div>
+    <div class="notif-item info">
+      <span class="notif-icon">👁️</span>
+      <div style="flex:1">
+        <div class="notif-title">TLKM — Volume Anomali 342%</div>
+        <div class="notif-body">Volume hari ini 342% di atas rata-rata 20 hari. Potensi akumulasi bandar.</div>
+        <div class="notif-meta">
+          <span class="notif-ticker">TLKM</span>
+          <span class="notif-time">11:30 WIB</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <br>
+  <div style="border:1px dashed var(--color-border);border-radius:var(--radius-md);padding:var(--space-4)">
+    <div class="notif-empty">
+      <span class="notif-empty-icon">🔔</span>
+      Tidak ada alert aktif saat ini. Pasar dalam kondisi normal.
+    </div>
+  </div>
+</div>
+
+<!-- RSI GAUGE COMPONENT -->
+<div class="section">
+  <div class="section-title">RSI Gauge (Visual Indicator)</div>
+  <div style="max-width:300px">
+    <div class="indicator-label">RSI (14)</div>
+    <div class="indicator-value rsi-oversold" id="rsi-demo">28.4</div>
+    <div class="rsi-gauge" style="margin-top:8px">
+      <div class="rsi-gauge-marker" id="rsi-marker" style="left: 28.4%"></div>
+    </div>
+    <div class="rsi-gauge-labels">
+      <span>0 Oversold</span><span>50 Netral</span><span>100 Overbought</span>
+    </div>
+  </div>
+</div>
+
+<!-- SIGNAL SCORE BAR -->
+<div class="section">
+  <div class="section-title">Signal Confidence Score (Quant Analyst Output)</div>
+  <p style="font-size:var(--font-size-sm);color:var(--color-text-secondary);margin-bottom:var(--space-4)">
+    Weighted score 0-100 dari RSI (30%) + BB (30%) + MACD (25%) + Volume (15%)
+  </p>
+  <div class="score-bar-container">
+    <div class="score-bar-label">
+      <span>Confidence Score</span>
+      <span class="score-bar-value" style="color:var(--color-profit)">82 / 100</span>
+    </div>
+    <div class="score-bar-track">
+      <div class="score-bar-fill" data-score="great" style="width:82%"></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+    <span style="font-size:11px;background:var(--color-profit-bg);color:var(--color-profit);padding:2px 8px;border-radius:99px">RSI: 28 ✓</span>
+    <span style="font-size:11px;background:var(--color-profit-bg);color:var(--color-profit);padding:2px 8px;border-radius:99px">BB: Pantulan ✓</span>
+    <span style="font-size:11px;background:var(--color-profit-bg);color:var(--color-profit);padding:2px 8px;border-radius:99px">MACD: Golden Cross ✓</span>
+    <span style="font-size:11px;background:var(--color-warning-bg);color:var(--color-warning);padding:2px 8px;border-radius:99px">Volume: Normal</span>
+  </div>
+</div>
+
+<!-- MARKET STATUS BADGE -->
+<div class="section">
+  <div class="section-title">Market Status Badges</div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+    <span class="market-status open">Bursa Buka</span>
+    <span class="market-status break">Istirahat Siang</span>
+    <span class="market-status closed">Bursa Tutup</span>
+  </div>
+</div>
+
+<!-- COMMODITY INFLUENCE CHIPS -->
+<div class="section">
+  <div class="section-title">Commodity Influence Display</div>
+  <p style="font-size:var(--font-size-sm);color:var(--color-text-secondary);margin-bottom:var(--space-3)">
+    Komoditas yang mempengaruhi sektor Energi:
+  </p>
+  <div class="commodity-influence">
+    <div class="commodity-chip">
+      <span class="commodity-chip-name">🛢️ OIL</span>
+      <span class="commodity-chip-value">$82.4</span>
+      <span class="commodity-chip-pct up">+1.2%</span>
+    </div>
+    <div class="commodity-chip">
+      <span class="commodity-chip-name">⛽ GAS</span>
+      <span class="commodity-chip-value">$2.71</span>
+      <span class="commodity-chip-pct down">-0.8%</span>
+    </div>
+    <div class="commodity-chip">
+      <span class="commodity-chip-name">💵 USD/IDR</span>
+      <span class="commodity-chip-value">16.240</span>
+      <span class="commodity-chip-pct down">-0.3%</span>
+    </div>
+  </div>
+</div>
+
+<!-- DATA TABLE EXAMPLE -->
+<div class="section">
+  <div class="section-title">Data Table (Screener / Portfolio)</div>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Harga</th>
+          <th class="col-hide-mobile">Perubahan</th>
+          <th class="col-hide-mobile">RSI</th>
+          <th>Signal</th>
+          <th class="col-hide-mobile">Vol Spike</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>BBCA</strong></td>
+          <td><span class="price-display" style="font-size:14px">Rp 9.450</span></td>
+          <td class="col-hide-mobile"><span class="price-change up">+1.8%</span></td>
+          <td class="col-hide-mobile"><span style="color:var(--color-profit)">28.4</span></td>
+          <td><span class="signal-badge strong-buy">Strong Beli</span></td>
+          <td class="col-hide-mobile">342%</td>
+        </tr>
+        <tr>
+          <td><strong>BBRI</strong></td>
+          <td><span class="price-display" style="font-size:14px">Rp 4.200</span></td>
+          <td class="col-hide-mobile"><span class="price-change down">-2.3%</span></td>
+          <td class="col-hide-mobile"><span style="color:var(--color-loss)">72.1</span></td>
+          <td><span class="signal-badge sell">Jual</span></td>
+          <td class="col-hide-mobile">95%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- LIVE BOTTOM NAV (shows on mobile) -->
+<div class="bottom-nav">
+  <ul class="bottom-nav-items">
+    <li><a href="/" class="bottom-nav-item active"><span class="nav-icon">&#x1F3E0;</span><span class="nav-label">Dashboard</span></a></li>
+    <li><a href="/screener" class="bottom-nav-item"><span class="nav-icon">&#x1F50D;</span><span class="nav-label">Screener</span></a></li>
+    <li><a href="/portofolio" class="bottom-nav-item"><span class="nav-icon">&#x1F4BC;</span><span class="nav-label">Portfolio</span></a></li>
+    <li><a href="/favorit" class="bottom-nav-item"><span class="nav-icon">&#x2B50;</span><span class="nav-label">Favorit</span></a></li>
+    <li><a href="/sektor/Keuangan" class="bottom-nav-item"><span class="nav-icon">&#x1F3ED;</span><span class="nav-label">Sektor</span></a></li>
+  </ul>
+</div>
+
+</body>
+</html>

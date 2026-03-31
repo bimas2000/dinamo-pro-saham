@@ -1,0 +1,171 @@
+{% set current_page = 'jurnal' %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Evaluasi - DINAMO Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/design-tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}">
+    <style>
+        :root { --bg-color: #f0f2f5; --sidebar-color: #3b5998; --card-bg: #ffffff; --text-main: #1c1e21; --text-muted: #65676b; --accent: #1877f2; --green: #31a24c; --red: #e41e3f; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); margin: 0; display: flex; height: 100vh; overflow: hidden; color: var(--text-main);}
+        .sidebar { width: 220px; background-color: var(--sidebar-color); color: white; display: flex; flex-direction: column; padding: 20px 0;}
+        .brand { font-size: 24px; font-weight: 800; padding: 0 20px 30px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 10px;}
+        .menu-item { padding: 15px 25px; color: rgba(255,255,255,0.7); text-decoration: none; font-weight: 600; display: flex; align-items: center; gap: 15px; transition: 0.3s;}
+        .menu-item:hover, .menu-item.active { background-color: rgba(255,255,255,0.1); color: white; border-left: 4px solid white;}
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;}
+
+        .card { background: var(--card-bg); border-radius: 12px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 20px;}
+        table { border-collapse: collapse; width: 100%; font-size: 13px; }
+        th { background-color: #f8f9fa; color: #65676b; font-size: 11px; padding: 15px 10px; text-align: left; border-bottom: 2px solid #e5e7eb; font-weight: 800; white-space: nowrap; text-transform: uppercase;}
+        td { padding: 15px 10px; border-bottom: 1px solid #f0f2f5; vertical-align: middle;}
+
+        .status-badge { padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 11px; display: inline-block;}
+        .status-pending { background: #fef3c7; color: #b45309; border: 1px solid #fde68a;}
+        .status-tp { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0;}
+        .status-sl { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;}
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand"><i class="fas fa-chart-pie"></i> DINAMO Pro</div>
+        <a href="/" class="menu-item"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="/portofolio" class="menu-item"><i class="fas fa-wallet"></i> Portofolio</a>
+        <a href="/favorit" class="menu-item"><i class="fas fa-star"></i> Watchlist</a>
+        <a href="/screener" class="menu-item"><i class="fas fa-filter"></i> Screener</a>
+        <a href="/jurnal" class="menu-item active"><i class="fas fa-book"></i> Jurnal Evaluasi</a>
+        <a href="/simulator" class="menu-item"><i class="fas fa-flask"></i> Lab Trading</a>
+        {% if current_user.is_authenticated %}
+        <a href="/auth/logout" class="menu-item" style="margin-top:auto; color:rgba(255,255,255,0.5); font-size:13px;">
+            <i class="fas fa-sign-out-alt"></i> Logout ({{ current_user.username }})
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="main-content">
+        <div class="top-header">
+            <h2><i class="fas fa-book" style="color: var(--accent); margin-right: 10px;"></i> Rapor & Evaluasi Prediksi (Paper Trading)</h2>
+            <div style="font-size: 12px; color: #1877f2; font-weight: 700; background: #eef2ff; padding: 8px 15px; border-radius: 20px; border: 1px solid #c7d2fe;">
+                <i class="fas fa-sync-alt"></i> Update: {{ waktu_update }}
+            </div>
+        </div>
+
+        <p style="color: #64748b; margin-top: -10px; margin-bottom: 25px;">Pantau rencana trading Anda secara real-time. AI akan mengevaluasi progres perjalanan harga menuju Target (TP) atau Batas Risiko (SL) Anda.</p>
+
+        <div class="card" style="padding: 0; overflow: hidden;">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="padding-left: 20px;">Waktu & Mode</th>
+                        <th>Saham</th>
+                        <th>Target (TP) & Batas (SL)</th>
+                        <th>Harga Terkini</th>
+                        <th>Status Akhir</th>
+                        <th style="text-align: center;">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for j in jurnal %}
+                    <tr style="border-bottom: none; background-color: {% if 'TP' in j.status %}#f8fff9{% elif 'SL' in j.status %}#fff9f9{% elif 'Expired' in j.status %}#f8fafc{% else %}white{% endif %};">
+                        <td style="padding-left: 20px; vertical-align: top;">
+                            <div style="color: var(--text-muted); font-size: 11px;">Mulai: {{ j.waktu }}</div>
+                            <span style="background: #e0e7ff; color: #1d4ed8; padding: 3px 6px; border-radius: 4px; font-weight: bold; font-size: 10px; display: inline-block; margin-top: 5px;">{{ j.mode }}</span>
+                        </td>
+                        <td style="vertical-align: top;"><strong style="font-size: 16px; color: #1c1e21;"><a href="/saham/{{ j.kode }}" style="text-decoration:none; color:inherit;">{{ j.kode }}</a></strong></td>
+                        <td style="vertical-align: top;">
+                            <span style="color: #64748b; font-size: 11px;">Entry: Rp {{ "{:,}".format(j.entry|int).replace(',', '.') }}</span><br>
+                            <strong style="color: var(--green); font-size: 13px;">TP: Rp {{ "{:,}".format(j.tp|int).replace(',', '.') }}</strong><br>
+                            <strong style="color: var(--red); font-size: 12px;">SL: Rp {{ "{:,}".format(j.sl|int).replace(',', '.') }}</strong>
+                        </td>
+                        <td style="vertical-align: top;">
+                            <strong style="font-size: 18px;">Rp {{ "{:,}".format(j.harga_sekarang|int).replace(',', '.') }}</strong>
+                        </td>
+                        <td style="vertical-align: top;">
+                            <span class="status-badge {% if 'TP' in j.status %}status-tp{% elif 'SL' in j.status %}status-sl{% else %}status-pending{% endif %}">
+                                {{ j.status }}
+                            </span>
+                        </td>
+                        <td style="text-align: center; vertical-align: top;">
+                            <a href="/hapus_jurnal/{{ j.id }}" onclick="return confirm('Hapus rekam jejak ini?')" style="color: #94a3b8; text-decoration: none; font-size: 16px; transition: 0.2s;" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='#94a3b8'"><i class="fas fa-trash-alt"></i></a>
+                        </td>
+                    </tr>
+
+                    <tr style="background-color: {% if 'TP' in j.status %}#f0fdf4{% elif 'SL' in j.status %}#fef2f2{% elif 'Expired' in j.status %}#f8fafc{% else %}transparent{% endif %};">
+                        <td colspan="6" style="padding: 0 20px 20px 20px; border-bottom: 2px solid #e2e8f0;">
+                            {% if 'Pending' in j.status %}
+                                <div style="background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: -5px;">
+                                    {% if j.tenggat != "Tidak Ada" %}
+                                    <div style="margin-bottom: 12px;">
+                                        <div style="display:flex; justify-content:space-between; font-size:10px; color:#64748b; margin-bottom:4px; font-weight:bold; text-transform:uppercase;">
+                                            <span>Start: {{ j.waktu }}</span>
+                                            <span style="color: {% if j.progress > 85 %}#ea580c{% else %}#64748b{% endif %};">Jatuh Tempo: {{ j.tenggat }}</span>
+                                        </div>
+                                        <div style="width:100%; background:#cbd5e1; height:6px; border-radius:4px; overflow:hidden;">
+                                            <div style="width:{{ j.progress }}%; background: {% if j.progress > 85 %}#ea580c{% else %}#3b82f6{% endif %}; height:100%; transition: width 0.5s;"></div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    <div style="font-size: 12px; color: #0f172a; border-left: 3px solid #3b82f6; padding-left: 10px; line-height: 1.5;">
+                                        <strong style="color: #1d4ed8;"><i class="fas fa-satellite-dish"></i> Live Monitor AI:</strong><br>
+                                        {{ j.saran_aktif }}
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div style="font-size: 12px; color: {% if 'TP' in j.status %}#166534{% elif 'SL' in j.status %}#991b1b{% else %}#475569{% endif %}; border-left: 3px solid {% if 'TP' in j.status %}#22c55e{% elif 'SL' in j.status %}#ef4444{% else %}#cbd5e1{% endif %}; padding-left: 10px; margin-top: 10px;">
+                                    <strong><i class="fas fa-flag-checkered"></i> Evaluasi Final:</strong> {{ j.evaluasi }}
+                                </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    {% if not jurnal %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px; color: #94a3b8;">
+                            <i class="fas fa-box-open" style="font-size: 40px; margin-bottom: 15px; display: block; color: #cbd5e1;"></i>
+                            Belum ada rencana yang direkam.<br>Gunakan fitur <b><a href="/simulator" style="color: var(--accent);">Lab Trading</a></b> lalu klik tombol "Rekam & Evaluasi Rencana Ini" untuk mulai memantau akurasi Anda!
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Bottom Nav (Mobile) -->
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
+      <ul class="bottom-nav-items">
+        <li class="bottom-nav-item-wrapper">
+          <a href="/" class="bottom-nav-item">
+            <i class="fas fa-th-large"></i><span class="nav-label">Dashboard</span>
+          </a>
+        </li>
+        <li class="bottom-nav-item-wrapper">
+          <a href="/screener" class="bottom-nav-item">
+            <i class="fas fa-filter"></i><span class="nav-label">Screener</span>
+          </a>
+        </li>
+        <li class="bottom-nav-item-wrapper">
+          <a href="/jurnal" class="bottom-nav-item active">
+            <i class="fas fa-book"></i><span class="nav-label">Jurnal</span>
+          </a>
+        </li>
+        <li class="bottom-nav-item-wrapper">
+          <a href="/simulator" class="bottom-nav-item">
+            <i class="fas fa-flask"></i><span class="nav-label">Lab</span>
+          </a>
+        </li>
+        <li class="bottom-nav-item-wrapper">
+          <a href="/portofolio" class="bottom-nav-item">
+            <i class="fas fa-wallet"></i><span class="nav-label">Porto</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+</body>
+</html>

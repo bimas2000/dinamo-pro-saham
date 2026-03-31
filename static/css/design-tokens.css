@@ -1,0 +1,286 @@
+/**
+ * DINAMO Pro — Design Tokens
+ * Single source of truth for all visual constants.
+ * All components must reference these variables.
+ *
+ * Generated from audit of 6 templates (index, detail, portofolio,
+ * favorit, screener, sektor).
+ * Version: 1.0.0 | Week 1 Sprint 1
+ *
+ * AUDIT FINDINGS SUMMARY:
+ * - All 6 templates use identical :root CSS variables (good baseline)
+ * - --sidebar-color: #3b5998 (Facebook blue — conflicts with financial brand)
+ * - --accent: #1877f2 (Facebook blue — used as primary action color)
+ * - --green: #31a24c  (profit color — consistent across all files)
+ * - --red: #e41e3f    (loss color — consistent across all files)
+ * - Inline colors deviate: #4f46e5 (indigo) used ad-hoc in portofolio/favorit/sektor
+ * - #1e3a8a used once in portofolio for valuasi color
+ * - Multiple border colors: #e5e7eb (main), #f0f2f5 (subtle), #f0f0f0 (right-sidebar)
+ */
+
+:root {
+  /* =============================================
+     BRAND COLORS
+     Source: --accent: #1877f2 (all 6 templates)
+     The sidebar uses #3b5998 — standardized here
+     ============================================= */
+  --color-primary:        #1877f2;   /* --accent from all templates */
+  --color-primary-light:  #3b82f6;   /* lighter variant for hover states */
+  --color-primary-dark:   #1558c0;   /* darker for pressed/active */
+  --color-primary-bg:     #eef2ff;   /* used inline in portofolio, favorit, screener, sektor */
+
+  /* Sidebar brand color (kept separate — may stay as #3b5998) */
+  --color-sidebar:        #3b5998;   /* --sidebar-color from all 6 templates */
+  --color-sidebar-hover:  rgba(255, 255, 255, 0.1);
+
+  /* =============================================
+     SEMANTIC COLORS — Financial Context
+     Source: actual template colors from audit
+     ============================================= */
+  /* Profit / Gain / Buy signals */
+  --color-profit:         #31a24c;   /* --green from all 6 templates */
+  --color-profit-light:   #4ade80;
+  --color-profit-bg:      #dcfce7;   /* index.html: .bg-naik, .status-open; portofolio: P/L card */
+  --color-profit-border:  #bbf7d0;
+
+  /* Loss / Decline / Sell signals */
+  --color-loss:           #e41e3f;   /* --red from all 6 templates */
+  --color-loss-light:     #f87171;
+  --color-loss-bg:        #fee2e2;   /* index.html: .bg-turun, .status-closed; portofolio: P/L card */
+  --color-loss-border:    #fecaca;
+
+  /* Warning / Caution / Volume anomaly / Wait signal */
+  --color-warning:        #f59e0b;   /* --orange: #f59e0b in index.html; btn-fav: #fbbf24 */
+  --color-warning-light:  #fbbf24;   /* btn-fav background in detail.html */
+  --color-warning-bg:     #fef3c7;   /* .rekom.tahan, portofolio tindakan-badge Wait */
+  --color-warning-border: #fde68a;   /* rekom-box border in detail.html */
+  --color-warning-text:   #92400e;   /* tindakan-badge text, rekom-box text */
+
+  /* Indigo / AI / System signals (used ad-hoc in portofolio, screener forms) */
+  --color-indigo:         #4f46e5;   /* form-card border, calc-result border, ai-summary-box */
+  --color-indigo-dark:    #4338ca;   /* btn-submit hover in portofolio */
+  --color-indigo-bg:      #eef2ff;   /* --color-primary-bg alias */
+  --color-indigo-border:  #c7d2fe;   /* form-control border, indigo badge border */
+  --color-indigo-text:    #3730a3;   /* ai-summary-box h3 color */
+  --color-indigo-deep:    #312e81;   /* ai-summary-box paragraph text */
+
+  /* Info / Neutral signals */
+  --color-info:           #1877f2;   /* same as primary, used for info context */
+  --color-info-bg:        #eef2ff;
+  --color-info-border:    #c7d2fe;
+
+  /* =============================================
+     NEUTRAL GRAYS
+     Source: all 6 templates
+     ============================================= */
+  --color-gray-50:        #f8fafc;   /* table row hover, background in detail mini-cards */
+  --color-gray-100:       #f8f9fa;   /* th background in tables — ALL templates */
+  --color-gray-150:       #f1f5f9;   /* mini-card info box background in portofolio */
+  --color-gray-200:       #e5e7eb;   /* border — main divider color ALL templates */
+  --color-gray-250:       #f0f2f5;   /* --bg-color page bg, subtle row borders */
+  --color-gray-300:       #d1d5db;   /* calc-input border in detail.html */
+  --color-gray-400:       #cbd5e1;   /* empty folder icon color in favorit */
+  --color-gray-500:       #9ca3af;   /* search icon, chevron icon, btn-tool color */
+  --color-gray-600:       #65676b;   /* --text-muted from all 6 templates */
+  --color-gray-700:       #4b5563;   /* btn-filter text in screener */
+  --color-gray-750:       #475569;   /* mini-card info text in portofolio */
+  --color-gray-800:       #374151;   /* kamus-box text in favorit/sektor; .rekom.wait color */
+  --color-gray-850:       #1e293b;   /* valuasi color in portofolio */
+  --color-gray-900:       #1c1e21;   /* --text-main from all 6 templates */
+  --color-gray-950:       #0f172a;   /* heading colors index.html */
+
+  /* =============================================
+     SURFACE COLORS
+     Source: actual template backgrounds
+     ============================================= */
+  --color-bg-page:        #f0f2f5;   /* --bg-color from all 6 templates */
+  --color-bg-card:        #ffffff;   /* --card-bg from all 6 templates */
+  --color-bg-sidebar:     #3b5998;   /* --sidebar-color from all 6 templates */
+  --color-bg-header:      #ffffff;
+  --color-bg-subtle:      #f8fafc;   /* gradient start in feature-card, form-card */
+  --color-bg-chart:       #fafafa;   /* ihsg-chart background */
+  --color-border:         #e5e7eb;   /* main border — ALL templates */
+  --color-border-subtle:  #f0f2f5;   /* row separators, subtle borders */
+  --color-border-strong:  #d1d5db;   /* calc-input borders, strong dividers */
+  --color-border-list:    #f0f0f0;   /* right-sidebar list items */
+
+  /* =============================================
+     TEXT COLORS
+     Source: actual template text colors
+     ============================================= */
+  --color-text-primary:   #1c1e21;   /* --text-main from all 6 templates */
+  --color-text-secondary: #65676b;   /* --text-muted from all 6 templates */
+  --color-text-muted:     #94a3b8;   /* empty state text, IHSG live data label */
+  --color-text-inverse:   #ffffff;
+  --color-text-link:      #1877f2;   /* --accent — link hover color */
+  --color-text-dark:      #0f172a;   /* section headings in index.html */
+  --color-text-slate:     #64748b;   /* mini-title in portofolio, feature-card p */
+
+  /* =============================================
+     CHART COLORS
+     Source: LightweightCharts config in index.html & detail.html
+     ============================================= */
+  --color-chart-area-line:      #1877f2;                  /* IHSG area chart line */
+  --color-chart-area-top:       rgba(24, 119, 242, 0.4);  /* IHSG area top fill */
+  --color-chart-area-bottom:    rgba(24, 119, 242, 0.0);  /* IHSG area bottom fill */
+  --color-chart-sparkline:      #1877f2;                  /* sparkline stroke — all tables */
+  --color-chart-sparkline-fill: rgba(24, 119, 242, 0.1);  /* sparkline fill */
+  --color-chart-grid:           rgba(0, 0, 0, 0.03);      /* chart grid lines */
+  --color-chart-border:         #e5e7eb;                  /* timeScale / priceScale border */
+  --color-chart-text:           #65676b;                  /* chart layout textColor */
+  --color-chart-candle-up:      #31a24c;                  /* = --color-profit */
+  --color-chart-candle-down:    #e41e3f;                  /* = --color-loss */
+  --color-chart-swing-border:   #1877f2;                  /* swing plan border-left */
+  --color-chart-scalp-border:   #8b5cf6;                  /* scalp plan border-left */
+
+  /* =============================================
+     TYPOGRAPHY
+     Source: Google Fonts Inter — all 6 templates
+     ============================================= */
+  --font-family-base:   'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-family-mono:   'Courier New', Courier, monospace;
+
+  /* Font sizes found in templates */
+  --font-size-xs:       10px;   /* spike-badge, notif-badge */
+  --font-size-sm:       11px;   /* news-time, footer text, th font-size in tables */
+  --font-size-base:     12px;   /* th labels, vol-text, rsi-text, form labels */
+  --font-size-md:       13px;   /* analysis-card li, news-title, btn-filter */
+  --font-size-lg:       14px;   /* main body text — td, ticker-price, search input */
+  --font-size-xl:       15px;   /* menu-item, section-title, modal paragraph */
+  --font-size-2xl:      16px;   /* link-saham, nama-perush, feature-card h4 */
+  --font-size-3xl:      20px;   /* modal h3, time-box strong, ihsg-val span */
+  --font-size-4xl:      24px;   /* brand, sum-val */
+  --font-size-5xl:      26px;   /* h2 headings (portofolio, favorit, screener, sektor) */
+  --font-size-price:    32px;   /* h1 price display in detail.html, ihsg-val */
+  --font-size-display:  38px;   /* IHSG main value in index.html */
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 600;   /* menu-item, section-title */
+  --font-weight-semi:   700;   /* th headers, link-saham, rsi-text, rekom */
+  --font-weight-bold:   800;   /* brand, sum-val, ihsg-val, h1 in detail */
+
+  --line-height-tight:  1.2;
+  --line-height-base:   1.4;
+  --line-height-loose:  1.6;   /* feature-card p, modal p */
+
+  /* Letter spacing */
+  --letter-spacing-upper: 1px;  /* h3 in index ihsg header */
+
+  /* =============================================
+     SPACING
+     Source: actual padding/margin values in templates
+     ============================================= */
+  --space-1:   4px;
+  --space-2:   5px;   /* form-group margin-bottom, suggestion-item padding */
+  --space-3:   6px;   /* status-badge padding-y, btn-fav padding-y */
+  --space-4:   8px;   /* notif-badge padding, margin values */
+  --space-5:   10px;  /* search-box padding, calc-input padding, form-control padding */
+  --space-6:   12px;  /* table td padding, rekom padding, plan-item padding */
+  --space-7:   15px;  /* menu-item padding-x, notif-header padding-y, search icon gap */
+  --space-8:   20px;  /* card margins, gap in grids, sidebar padding */
+  --space-9:   25px;  /* main-content padding-x, chart-card padding, brand padding-bottom */
+  --space-10:  30px;  /* main-content padding, right-sidebar padding */
+  --space-11:  40px;  /* empty state padding, right-sidebar komoditas mb */
+  --space-12:  50px;  /* modal icon font-size */
+
+  /* Standardized 8px grid aliases */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* =============================================
+     BORDER RADIUS
+     Source: actual border-radius values in templates
+     ============================================= */
+  --radius-xs:   4px;    /* spike-badge, btn-tool, rsi-bar */
+  --radius-sm:   6px;    /* btn-submit, calc-input, calc-result, plan-item */
+  --radius-md:   8px;    /* rekom-box, chart toolbar, notif-dropdown, kamus-box, mini-card */
+  --radius-lg:   10px;   /* analysis-card, rsi-container, modal inner */
+  --radius-xl:   12px;   /* sector-card, sum-card, card, notif-dropdown, search-box */
+  --radius-2xl:  16px;   /* ihsg-card, feature-card */
+  --radius-full: 9999px; /* status-badge (20px), search-box (25px) — standardized to pill */
+
+  /* =============================================
+     SHADOWS
+     Source: actual box-shadow values in templates
+     ============================================= */
+  --shadow-xs:      0 1px 2px rgba(0, 0, 0, 0.05);   /* search-box, sum-card */
+  --shadow-sm:      0 2px 5px rgba(0, 0, 0, 0.05);   /* sector-card, list items */
+  --shadow-md:      0 2px 10px rgba(0, 0, 0, 0.05);  /* market-status-bar */
+  --shadow-lg:      0 4px 15px rgba(0, 0, 0, 0.05);  /* card (.card), chart-card */
+  --shadow-xl:      0 8px 20px rgba(0, 0, 0, 0.10);  /* sector-card hover, autocomplete */
+  --shadow-2xl:     0 10px 25px rgba(0, 0, 0, 0.10); /* notif-dropdown, modal */
+  --shadow-card:    0 2px 5px rgba(0, 0, 0, 0.02);   /* feature-card, analysis-card */
+  --shadow-inset:   inset 0 0 0 transparent;
+  /* Filter-specific shadows */
+  --shadow-blue:    0 4px 10px rgba(59, 89, 152, 0.3);  /* screener active btn-filter */
+  --shadow-red:     0 4px 10px rgba(228, 30, 63, 0.3);  /* screener active-red btn-filter */
+  --shadow-indigo:  0 2px 4px rgba(79, 70, 229, 0.3);   /* form buttons */
+
+  /* =============================================
+     TRANSITIONS
+     ============================================= */
+  --transition-fast:   0.2s;       /* most hover transitions in templates */
+  --transition-base:   0.3s;       /* menu-item transition */
+  --transition-slow:   0.5s;
+
+  /* =============================================
+     LAYOUT
+     Source: actual layout values
+     ============================================= */
+  --sidebar-width:        220px;   /* .sidebar width in all 6 templates */
+  --right-sidebar-width:  300px;   /* .right-sidebar width in templates */
+  --header-height:        56px;    /* estimated from top-bar/top-header padding */
+  --chart-height:         450px;   /* #tvchart height in detail.html */
+  --chart-height-ihsg:    300px;   /* #ihsg-chart height in index.html */
+  --chart-height-mobile:  280px;
+  --card-padding:         25px;    /* .card, .chart-card, .right-sidebar padding */
+  --page-max-width:       1440px;
+
+  /* =============================================
+     Z-INDEX LAYERS
+     ============================================= */
+  --z-base:     0;
+  --z-card:     1;     /* th sticky z-index */
+  --z-dropdown: 999;   /* autocomplete-suggestions, notif-dropdown */
+  --z-modal:    9999;  /* modalInfo overlay */
+  --z-toast:    400;
+  --z-tooltip:  500;
+  --z-sticky:   200;
+
+  /* =============================================
+     BREAKPOINTS (reference only — use in @media)
+     ============================================= */
+  /* --bp-sm: 480px  */
+  /* --bp-md: 768px  */
+  /* --bp-lg: 1024px */
+  /* --bp-xl: 1280px */
+}
+
+/* =============================================
+   DARK MODE OVERRIDES (prepared for future)
+   Current templates have no dark mode — this
+   provides a baseline for future implementation.
+   ============================================= */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg-page:         #0f172a;
+    --color-bg-card:         #1e293b;
+    --color-bg-header:       #1e293b;
+    --color-bg-sidebar:      #0f172a;
+    --color-border:          #334155;
+    --color-border-subtle:   #1e293b;
+    --color-text-primary:    #f1f5f9;
+    --color-text-secondary:  #94a3b8;
+    --color-text-muted:      #64748b;
+    --color-gray-50:         #1e293b;
+    --color-gray-100:        #334155;
+  }
+}

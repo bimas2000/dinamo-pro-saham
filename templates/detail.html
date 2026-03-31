@@ -1,3 +1,4 @@
+{% set current_page = 'detail' %}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -9,10 +10,13 @@
     
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/peity@3.3.0/jquery.peity.min.js"></script>
-    <script src="https://unpkg.com/lightweight-charts@3.8.0/dist/lightweight-charts.standalone.production.js"></script>
+    <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/design-tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css') }}">
+
     <style>
         :root {
             --bg-color: #f0f2f5; --sidebar-color: #3b5998; --card-bg: #ffffff; 
@@ -49,7 +53,18 @@
         .btn-tool { background: transparent; border: 1px solid transparent; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; color: #65676b; transition: 0.2s; text-decoration: none;}
         .btn-tool:hover { background: #e4e6eb; color: #1c1e21; }
         .btn-tool.active { background: white; border-color: #d1d5db; color: #1877f2; box-shadow: 0 1px 2px rgba(0,0,0,0.05);}
-        #tvchart { width: 100%; height: 450px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; background: #fff; box-sizing: border-box; }
+        #tvchart {
+          width: 100%;
+          height: var(--chart-height, 450px);
+          border: 1px solid var(--color-border, #e5e7eb);
+          border-radius: var(--radius-md, 8px);
+          overflow: hidden;
+          background: var(--color-bg-card, #fff);
+          box-sizing: border-box;
+        }
+        @media (max-width: 768px) {
+          #tvchart { height: var(--chart-height-mobile, 280px); }
+        }
 
         .analysis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 30px; }
         .analysis-card { background: #f8f9fa; border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.02);}
@@ -99,6 +114,8 @@
         
         <a href="/favorit" class="menu-item"><i class="fas fa-star"></i> Watchlist</a>
         <a href="/screener" class="menu-item"><i class="fas fa-filter"></i> Screener</a>
+        <a href="/jurnal" class="menu-item"><i class="fas fa-book"></i> Jurnal Evaluasi</a>
+        <a href="/simulator" class="menu-item"><i class="fas fa-flask"></i> Lab Trading</a>
         <div style="margin-top: auto; padding: 20px; font-size: 11px; color: rgba(255,255,255,0.4);">Sistem Analisa Terpadu BEI</div>
     </div>
 
@@ -161,16 +178,28 @@
                     <button class="btn-tool" id="btn-line" onclick="setChartType('line')">Line</button>
                 </div>
                 
-                <div class="toolbar-group">
-                    <span style="font-size: 11px; color: #999; font-weight: bold; margin-right: 5px;">DATA:</span>
-                    <a href="/saham/{{ kode }}?interval=1m&period=5d" class="btn-tool {% if interval == '1m' %}active{% endif %}">1m</a>
-                    <a href="/saham/{{ kode }}?interval=5m&period=1mo" class="btn-tool {% if interval == '5m' %}active{% endif %}">5m</a>
-                    <a href="/saham/{{ kode }}?interval=15m&period=1mo" class="btn-tool {% if interval == '15m' %}active{% endif %}">15m</a>
-                    <a href="/saham/{{ kode }}?interval=1d&period=1y" class="btn-tool {% if interval == '1d' or not interval %}active{% endif %}">1 Hari</a>
-                    <a href="/saham/{{ kode }}?interval=1wk&period=5y" class="btn-tool {% if interval == '1wk' %}active{% endif %}" style="border-left: 2px solid #e5e7eb; padding-left: 15px;">1 Mgg</a>
-                    <a href="/saham/{{ kode }}?interval=1mo&period=10y" class="btn-tool {% if interval == '1mo' %}active{% endif %}">1 Bln</a>
-                    <a href="/saham/{{ kode }}?interval=3mo&period=max" class="btn-tool {% if interval == '3mo' %}active{% endif %}">3 Bln</a>
+                <!-- Desktop: Segmented Control -->
+                <div class="segmented-control" id="interval-segmented">
+                  <a href="/saham/{{ kode }}?interval=1m&period=5d"   data-interval="1m"  class="btn-tool {% if interval == '1m' %}active{% endif %}">1m</a>
+                  <a href="/saham/{{ kode }}?interval=5m&period=1mo"  data-interval="5m"  class="btn-tool {% if interval == '5m' %}active{% endif %}">5m</a>
+                  <a href="/saham/{{ kode }}?interval=15m&period=1mo" data-interval="15m" class="btn-tool {% if interval == '15m' %}active{% endif %}">15m</a>
+                  <a href="/saham/{{ kode }}?interval=1d&period=1y"   data-interval="1d"  class="btn-tool {% if interval == '1d' or not interval %}active{% endif %}">1D</a>
+                  <a href="/saham/{{ kode }}?interval=1wk&period=5y"  data-interval="1wk" class="btn-tool {% if interval == '1wk' %}active{% endif %}">1W</a>
+                  <a href="/saham/{{ kode }}?interval=1mo&period=10y" data-interval="1mo" class="btn-tool {% if interval == '1mo' %}active{% endif %}">1M</a>
+                  <a href="/saham/{{ kode }}?interval=3mo&period=max" data-interval="3mo" class="btn-tool {% if interval == '3mo' %}active{% endif %}">3M</a>
                 </div>
+
+                <!-- Mobile: Dropdown -->
+                <select class="timeframe-select-mobile" id="interval-mobile"
+                  onchange="gantiInterval(this.value)" style="display:none">
+                  <option value="1m">1 Menit</option>
+                  <option value="5m">5 Menit</option>
+                  <option value="15m">15 Menit</option>
+                  <option value="1d" {% if interval == '1d' or not interval %}selected{% endif %}>1 Hari</option>
+                  <option value="1wk" {% if interval == '1wk' %}selected{% endif %}>1 Minggu</option>
+                  <option value="1mo" {% if interval == '1mo' %}selected{% endif %}>1 Bulan</option>
+                  <option value="3mo" {% if interval == '3mo' %}selected{% endif %}>3 Bulan</option>
+                </select>
 
                 <div class="toolbar-group" id="waktu-group">
                     <span style="font-size: 11px; color: #999; font-weight: bold; margin-right: 5px;">ZOOM:</span>
@@ -193,7 +222,26 @@
                 </div>
             </div>
 
+            <div class="bb-legend" style="margin-bottom: 8px;">
+              <div class="bb-legend-item">
+                <span class="bb-legend-dot" style="background: rgba(59,130,246,0.8);"></span>
+                <span>BB Atas (Resisten)</span>
+              </div>
+              <div class="bb-legend-item">
+                <span class="bb-legend-dot" style="background: #9ca3af;"></span>
+                <span>BB Middle (SMA20)</span>
+              </div>
+              <div class="bb-legend-item">
+                <span class="bb-legend-dot" style="background: rgba(16,185,129,0.8);"></span>
+                <span>BB Bawah (Support)</span>
+              </div>
+              <div class="bb-legend-item">
+                <span class="bb-legend-dot" style="background: rgba(245,158,11,0.5); height:8px;"></span>
+                <span>Volume</span>
+              </div>
+            </div>
             <div id="tvchart"></div>
+            <div id="macd-chart" style="width:100%;margin-top:4px;"></div>
 
             {% if analisa_detail %}
             <div class="analysis-grid">
@@ -466,19 +514,188 @@
         const formattedData = ohlcDataRaw.filter(d => { return d.open !== null && d.close !== null && !isNaN(d.open) && !isNaN(d.close); }).map(d => ({ time: d.time, open: parseFloat(d.open), high: parseFloat(d.high), low: parseFloat(d.low), close: parseFloat(d.close) }));
         let globalData = formattedData;
         const chartContainer = document.getElementById('tvchart');
-        
-        const chartOptions = { width: chartContainer.clientWidth, height: 450, layout: { textColor: '#1c1e21', background: { type: 'solid', color: '#ffffff' } }, grid: { vertLines: { color: '#f0f2f5' }, horzLines: { color: '#f0f2f5' } }, crosshair: { mode: LightweightCharts.CrosshairMode.Normal }, timeScale: { borderColor: '#e5e7eb', timeVisible: true, secondsVisible: false, rightOffset: 5 }, rightPriceScale: { borderColor: '#e5e7eb' }, };
+
+        // Read chart height from CSS variable instead of hardcoding
+        const chartHeight = parseInt(
+          getComputedStyle(document.documentElement)
+            .getPropertyValue('--chart-height') || '450'
+        );
+
+        const chartOptions = { width: chartContainer.clientWidth, height: chartHeight, layout: { textColor: '#1c1e21', background: { type: 'solid', color: '#ffffff' } }, grid: { vertLines: { color: '#f0f2f5' }, horzLines: { color: '#f0f2f5' } }, crosshair: { mode: LightweightCharts.CrosshairMode.Normal }, timeScale: { borderColor: '#e5e7eb', timeVisible: true, secondsVisible: false, rightOffset: 5 }, rightPriceScale: { borderColor: '#e5e7eb' }, };
         const chart = LightweightCharts.createChart(chartContainer, chartOptions);
         const candlestickSeries = chart.addCandlestickSeries({ upColor: '#26a69a', downColor: '#ef5350', borderVisible: false, wickUpColor: '#26a69a', wickDownColor: '#ef5350' });
         const lineSeries = chart.addLineSeries({ color: '#1877f2', lineWidth: 2, crosshairMarkerVisible: true });
 
+        // Bollinger Bands overlay
+        const bbUpperSeries = chart.addLineSeries({
+          color: 'rgba(59, 130, 246, 0.8)',
+          lineWidth: 1,
+          lineStyle: LightweightCharts.LineStyle.Dashed,
+          priceLineVisible: false,
+          lastValueVisible: false,
+          title: 'BB Upper',
+        });
+        const bbLowerSeries = chart.addLineSeries({
+          color: 'rgba(16, 185, 129, 0.8)',
+          lineWidth: 1,
+          lineStyle: LightweightCharts.LineStyle.Dashed,
+          priceLineVisible: false,
+          lastValueVisible: false,
+          title: 'BB Lower',
+        });
+        const bbMiddleSeries = chart.addLineSeries({
+          color: 'rgba(156, 163, 175, 0.9)',
+          lineWidth: 1,
+          lineStyle: LightweightCharts.LineStyle.Dotted,
+          priceLineVisible: false,
+          lastValueVisible: false,
+          title: 'BB Mid (SMA20)',
+        });
+
+        // BB data from Flask
+        const bbUpperData = {{ bb_upper_data | tojson | safe }};
+        const bbLowerData = {{ bb_lower_data | tojson | safe }};
+        const bbMiddleData = {{ bb_middle_data | tojson | safe }};
+
+        // Volume histogram series (v4 API)
+        const volumeSeries = chart.addHistogramSeries({
+          color: 'rgba(100, 116, 139, 0.5)',
+          priceFormat: { type: 'volume' },
+          priceScaleId: 'volume',
+        });
+        chart.priceScale('volume').applyOptions({
+          scaleMargins: { top: 0.85, bottom: 0 }, // Volume takes bottom 15% of chart
+          drawTicks: false,
+        });
+
         candlestickSeries.setData(globalData);
+
+        if (bbUpperData && bbUpperData.length > 0) {
+          bbUpperSeries.setData(bbUpperData);
+          bbLowerSeries.setData(bbLowerData);
+          bbMiddleSeries.setData(bbMiddleData);
+        }
+
+        // Add shaded area between BB bands using a custom area series trick
+        // Set priceLineVisible: false on all BB series
+        bbUpperSeries.applyOptions({ priceLineVisible: false, lastValueVisible: false });
+        bbMiddleSeries.applyOptions({ priceLineVisible: false, lastValueVisible: false });
+        bbLowerSeries.applyOptions({ priceLineVisible: false, lastValueVisible: false });
+
+        // Set volume data with color based on candle direction
+        const volumeData = globalData.map(d => ({
+          time: d.time,
+          value: 0, // volume not in ohlc_data — placeholder
+          color: d.close >= d.open ? 'rgba(34,197,94,0.5)' : 'rgba(239,68,68,0.5)'
+        }));
+        // Only set volume if we have real volume from the candles (placeholder approach)
+        // volumeSeries.setData(volumeData); // uncomment when volume added to ohlc_data
+
         window.addEventListener('resize', () => { chart.applyOptions({ width: chartContainer.clientWidth }); });
 
         function setChartType(type) { document.getElementById('btn-candle').classList.remove('active'); document.getElementById('btn-line').classList.remove('active'); document.getElementById(`btn-${type}`).classList.add('active'); if (type === 'candle') { lineSeries.setData([]); candlestickSeries.setData(globalData); } else { candlestickSeries.setData([]); const lineData = globalData.map(d => ({ time: d.time, value: d.close })); lineSeries.setData(lineData); } chart.timeScale().fitContent(); }
         function setTimeframe(bars) { if(event && event.target && event.target.classList.contains('btn-tool')) { document.querySelectorAll('#waktu-group .btn-tool').forEach(btn => btn.classList.remove('active')); event.target.classList.add('active'); } if (!chart || globalData.length === 0) return; if (bars === 0 || globalData.length <= bars) { chart.timeScale().fitContent(); return; } const startIndex = globalData.length - bars; chart.timeScale().setVisibleRange({ from: globalData[startIndex].time, to: globalData[globalData.length - 1].time }); }
 
+        // MACD subplot pane
+        const macdContainer = document.getElementById('macd-chart');
+        if (macdContainer) {
+          const macdChartHeight = 120;
+          const macdChart = LightweightCharts.createChart(macdContainer, {
+            width: macdContainer.clientWidth,
+            height: macdChartHeight,
+            layout: { background: { color: '#ffffff' }, textColor: '#374151' },
+            grid: { vertLines: { color: '#f0f0f0' }, horzLines: { color: '#f0f0f0' } },
+            timeScale: { visible: false }, // sync with main chart — hide its own axis
+            rightPriceScale: { borderVisible: false },
+          });
+
+          const macdHistSeries = macdChart.addHistogramSeries({
+            color: '#8b5cf6',
+            priceLineVisible: false,
+          });
+
+          const macdData = {{ macd_chart_data | tojson | safe }};
+          if (macdData && macdData.length > 0) {
+            macdHistSeries.setData(macdData.map(d => ({
+              time: d.time,
+              value: d.value,
+              color: d.value >= 0 ? 'rgba(34,197,94,0.7)' : 'rgba(239,68,68,0.7)'
+            })));
+          }
+
+          // Sync time scales
+          chart.timeScale().subscribeVisibleLogicalRangeChange(range => {
+            if (range) macdChart.timeScale().setVisibleLogicalRange(range);
+          });
+
+          window.addEventListener('resize', () => {
+            macdChart.applyOptions({ width: macdContainer.clientWidth });
+          });
+        }
+
         setTimeout(() => { const activeZoomBtn = document.querySelector('#waktu-group .btn-tool.active'); if(activeZoomBtn) activeZoomBtn.click(); else chart.timeScale().fitContent(); }, 150);
+
+        // Mobile interval navigation
+        function gantiInterval(val) {
+          const intervalMap = {
+            '1m':  '/saham/{{ kode }}?interval=1m&period=5d',
+            '5m':  '/saham/{{ kode }}?interval=5m&period=1mo',
+            '15m': '/saham/{{ kode }}?interval=15m&period=1mo',
+            '1d':  '/saham/{{ kode }}?interval=1d&period=1y',
+            '1wk': '/saham/{{ kode }}?interval=1wk&period=5y',
+            '1mo': '/saham/{{ kode }}?interval=1mo&period=10y',
+            '3mo': '/saham/{{ kode }}?interval=3mo&period=max',
+          };
+          if (intervalMap[val]) window.location.href = intervalMap[val];
+        }
+
+        // Show dropdown on mobile, hide segmented control
+        function checkMobileLayout() {
+          const isMobile = window.innerWidth <= 768;
+          const seg = document.getElementById('interval-segmented');
+          const mob = document.getElementById('interval-mobile');
+          if (seg) seg.style.display = isMobile ? 'none' : '';
+          if (mob) mob.style.display = isMobile ? 'inline-block' : 'none';
+        }
+        checkMobileLayout();
+        window.addEventListener('resize', checkMobileLayout);
     </script>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
+      <ul class="bottom-nav-items">
+        <li>
+          <a href="/" class="bottom-nav-item {% if current_page == 'dashboard' %}active{% endif %}">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label">Dashboard</span>
+          </a>
+        </li>
+        <li>
+          <a href="/screener" class="bottom-nav-item {% if current_page == 'screener' %}active{% endif %}">
+            <span class="nav-icon">🔍</span>
+            <span class="nav-label">Screener</span>
+          </a>
+        </li>
+        <li>
+          <a href="/portofolio" class="bottom-nav-item {% if current_page == 'portfolio' %}active{% endif %}">
+            <span class="nav-icon">💼</span>
+            <span class="nav-label">Portfolio</span>
+          </a>
+        </li>
+        <li>
+          <a href="/favorit" class="bottom-nav-item {% if current_page == 'favorit' %}active{% endif %}">
+            <span class="nav-icon">⭐</span>
+            <span class="nav-label">Favorit</span>
+          </a>
+        </li>
+        <li>
+          <a href="/sektor/Keuangan" class="bottom-nav-item {% if current_page == 'sektor' %}active{% endif %}">
+            <span class="nav-icon">🏭</span>
+            <span class="nav-label">Sektor</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <script src="{{ url_for('static', filename='js/formatter.js') }}"></script>
 </body>
 </html>

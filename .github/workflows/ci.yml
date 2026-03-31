@@ -1,0 +1,113 @@
+name: CI — DINAMO Pro
+
+on:
+  push:
+    branches: [main, master, 'claude/*']
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    name: Lint & Import Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Check critical imports
+        env:
+          FLASK_SECRET_KEY: ci-test-secret-key-not-for-production
+          FLASK_DEBUG: 'false'
+        run: |
+          python -c "
+          from config import SAHAM_IHSG, KOMODITAS_ALIAS
+          from db import db
+          from cache import cache
+          from indicators import hitung_indikator, hitung_skor_saham, label_skor
+          from alerts import scan_alerts, deduplicate_alerts, format_alert_for_api
+          from utils.security_headers import init_security, CSP_POLICY
+          from utils.input_sanitizer import sanitize_ticker, sanitize_price
+          from utils.rate_limiter import is_rate_limited, is_rate_limited_strict
+          print('All imports OK')
+          "
+
+      - name: Validate scoring engine
+        env:
+          FLASK_SECRET_KEY: ci-test-secret
+        run: |
+          python -c "
+          from indicators import hitung_skor_saham, label_skor
+          test_cases = [
+            {'harga':5000,'sma20':4800,'rsi':52,'macd':0.3,'vol_spike_pct':120,'bb_bawah':4600,'bb_atas':5200},
+            {'harga':1000,'sma20':1200,'rsi':28,'macd':-0.5,'vol_spike_pct':80,'bb_bawah':950,'bb_atas':1250},
+          ]
+          for tc in test_cases:
+            s = hitung_skor_saham(tc)
+            l = label_skor(s)
+            assert 0 <= s <= 100, f'Score out of range: {s}'
+            assert l['label'] in ['Sangat Kuat','Kuat','Netral','Lemah','Sangat Lemah']
+          print('Scoring engine: all assertions passed')
+          "
+
+      - name: Validate input sanitizer
+        run: |
+          python -c "
+          from utils.input_sanitizer import sanitize_ticker, sanitize_price, sanitize_lot, sanitize_text
+          assert sanitize_ticker('BBCA') == 'BBCA'
+          assert sanitize_ticker('BBCA.JK') == 'BBCA.JK'
+          assert sanitize_ticker('DROP TABLE') is None
+          assert sanitize_ticker('<script>') is None
+          assert sanitize_price('9500') == 9500.0
+          assert sanitize_price('-100') is None
+          assert sanitize_lot('10') == 10
+          assert sanitize_lot('0') is None
+          assert sanitize_text('<script>alert(1)</script>') == '&lt;script&gt;alert(1)&lt;/script&gt;'
+          print('Input sanitizer: all assertions passed')
+          "
+
+      - name: Install test dependencies
+        run: pip install pytest pytest-flask
+
+      - name: Run pytest test suite
+        env:
+          FLASK_SECRET_KEY: ci-test-secret-key-not-for-production
+          FLASK_DEBUG: 'false'
+          USE_REDIS: 'false'
+          USE_TWELVEDATA_WS: 'false'
+          USE_FRED: 'false'
+        run: python -m pytest tests/ --tb=short -q
+
+  docker:
+    name: Docker Build Check
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: |
+          docker build -t dinamo-pro:ci-test .
+          echo "Docker build successful"
+
+      - name: Check image size
+        run: |
+          SIZE=$(docker image inspect dinamo-pro:ci-test --format='{{.Size}}')
+          SIZE_MB=$((SIZE / 1024 / 1024))
+          echo "Image size: ${SIZE_MB}MB"
+          if [ $SIZE_MB -gt 800 ]; then
+            echo "WARNING: Image exceeds 800MB"
+          fi

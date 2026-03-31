@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — DINAMO Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/design-tokens.css') }}">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-family-base);
+    background: var(--color-bg-page);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
+  }
+  .auth-card {
+    background: var(--color-bg-card);
+    border-radius: var(--radius-xl);
+    padding: var(--space-8);
+    width: 100%;
+    max-width: 400px;
+    box-shadow: var(--shadow-lg);
+  }
+  .auth-logo {
+    text-align: center;
+    margin-bottom: var(--space-6);
+  }
+  .auth-logo h1 {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary);
+  }
+  .auth-logo p {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin-top: var(--space-1);
+  }
+  .form-group {
+    margin-bottom: var(--space-4);
+  }
+  .form-label {
+    display: block;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-2);
+  }
+  .form-input {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-base);
+    font-family: var(--font-family-base);
+    color: var(--color-text-primary);
+    background: var(--color-bg-card);
+    transition: border-color var(--transition-fast);
+    min-height: 44px;
+  }
+  .form-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-bg);
+  }
+  .btn-primary {
+    width: 100%;
+    padding: var(--space-3);
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semi);
+    cursor: pointer;
+    min-height: 44px;
+    transition: background var(--transition-fast);
+  }
+  .btn-primary:hover { background: var(--color-primary-dark); }
+  .auth-footer {
+    text-align: center;
+    margin-top: var(--space-5);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+  .auth-footer a { color: var(--color-primary); text-decoration: none; font-weight: var(--font-weight-medium); }
+  .flash-messages { margin-bottom: var(--space-4); }
+  .flash-msg {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    margin-bottom: var(--space-2);
+  }
+  .flash-msg.error   { background: var(--color-loss-bg); color: var(--color-loss); border: 1px solid var(--color-loss-border); }
+  .flash-msg.success { background: var(--color-profit-bg); color: var(--color-profit); border: 1px solid var(--color-profit-border); }
+  .flash-msg.warning { background: var(--color-warning-bg); color: var(--color-warning); border: 1px solid var(--color-warning-border); }
+  .flash-msg.info    { background: var(--color-info-bg); color: var(--color-info); border: 1px solid var(--color-info-border); }
+</style>
+</head>
+<body>
+<div class="auth-card">
+  <div class="auth-logo">
+    <h1>📈 DINAMO Pro</h1>
+    <p>Dashboard Analisis Saham Indonesia</p>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-messages">
+        {% for category, message in messages %}
+          <div class="flash-msg {{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <form method="POST" action="{{ url_for('auth.login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group">
+      <label class="form-label" for="username">Username</label>
+      <input class="form-input" type="text" id="username" name="username"
+             placeholder="Masukkan username" autocomplete="username" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="password">Password</label>
+      <input class="form-input" type="password" id="password" name="password"
+             placeholder="Masukkan password" autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="btn-primary">Masuk</button>
+  </form>
+
+  <div class="auth-footer">
+    Belum punya akun? <a href="{{ url_for('auth.register') }}">Daftar di sini</a>
+  </div>
+</div>
+</body>
+</html>
